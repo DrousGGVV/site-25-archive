@@ -34,21 +34,14 @@ function cover(ctx,asset,w,h){
  const dx=asset.naturalWidth*scale,dy=asset.naturalHeight*scale;
  ctx.drawImage(asset,(w-dx)/2,(h-dy)/2,dx,dy)
 }
-function tearPicture(t,mode){
+function tearPicture(t){
  if(slow)return;
  const w=Math.min(innerWidth,1080),h=Math.min(innerHeight,1080);
  if(rupture.hidden||t<.005){
   rupture.width=scratch.width=w;rupture.height=scratch.height=h;
   const rect=img=>{const b=img.getBoundingClientRect();return [b.x*w/innerWidth,b.y*h/innerHeight,b.width*w/innerWidth,b.height*h/innerHeight]};
   sctx.fillStyle='#000';sctx.fillRect(0,0,w,h);
-  if(mode==='opening'){
-   cover(sctx,wallpaper,w,h);sctx.drawImage(observer,...rect(observer));
-  }else{
-   if(endEyes.naturalWidth)sctx.drawImage(endEyes,...rect(endEyes));
-   const b=rect(by('greeting').lastElementChild);
-   sctx.fillStyle='white';sctx.textAlign='center';sctx.font='normal '+Math.round(b[3]*.91)+'px Camera, monospace';
-   sctx.fillText('ДОБРО ПОЖАЛОВАТЬ :)',w/2,b[1]+b[3]*.78,b[2]);
-  }
+  cover(sctx,wallpaper,w,h);sctx.drawImage(observer,...rect(observer));
   rupture.hidden=false
  }
  const step=Math.floor(t*23),amp=[.042,.18,.09,.024,.22,.12,.038][step%7],offset=step===3?Math.floor(h*.12):step===5?-Math.floor(h*.18):0;
@@ -81,19 +74,10 @@ by('no').onclick=()=>{
 };
 function respond(){
  setPhase('answer');cam.pause();eye.pause();fx.cue();
- document.title='…';decision.hidden=feed.hidden=look.hidden=true;
+ document.title='FOS';decision.hidden=feed.hidden=look.hidden=true;
  chalk.clearRect(0,0,ink.width,ink.height);tc.clearRect(0,0,tape.width,tape.height);
  answer.hidden=false;
- const frames=['dots','laugh','well','greeting'],titles=['…','Ха-ха-ха.','Ну, что ж.','ДОБРО ПОЖАЛОВАТЬ :)'];
- let prior=-1;
- playScene(5.96,t=>{
-  const n=t<1.38?0:t<2.53?1:t<3.86?2:3;
-  if(n!==prior){
-   frames.forEach((v,i)=>by(v).hidden=n!==i);prior=n;
-   document.title=titles[n];answer.dataset.frame=frames[n]
-  }
-  if(t>5.68)tearPicture(t-5.68,'reply')
- },()=>showWorkspace())
+ playScene(2.85,()=>{},()=>showWorkspace())
 }
 // The lid is redrawn with a dry pen. The iris moves inside the contour, independently of the lid.
 function drawWatcher(frame,locked=false){
@@ -195,7 +179,7 @@ function openRecord(key){
  for(const icon of workspace.querySelectorAll('[data-case]'))icon.classList.toggle('selected',icon.dataset.case===key);
  setPhase('opening');cancelAnimationFrame(watchId);workspace.inert=bar.inert=true;menu.hidden=true;
  fx.cue('read');drawWatcher(0,true);
- playScene(.74,t=>{if(t>.45)tearPicture(t-.45,'opening')},()=>{
+ playScene(.74,t=>{if(t>.45)tearPicture(t-.45)},()=>{
   cancelScene();document.body.append(output);workspace.hidden=bar.hidden=by('logoff').hidden=true;
   doc.hidden=by('logoffFile').hidden=false;doc.scrollTop=0;doc.focus({preventScroll:true});
   setPhase('file');startReader(key);rememberDesktop(key)

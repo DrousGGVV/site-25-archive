@@ -65,7 +65,7 @@ menu.onclick=()=>menu.hidden=true;
 all('[data-open]').forEach(b=>b.onclick=()=>openWin(by(b.dataset.open)));
 $('#reset').onclick=()=>{reset();center();intro()};
 $('#help').onclick=()=>notice('Вход в архив','Терминал SITE-25 / SB-04<br>Код доступа &nbsp; <b>5595</b>');
-$('#about').onclick=()=>notice('О программе','<b>FOS 13.6</b><br>Site 25, архив Фонда SCP<br><br>Художественная имитация терминала. Вход не требует личных данных.<br><br>ОС Фонда из <a href="https://scp-wiki.wikidot.com/scp-2242" target="_blank" rel="noopener">SCP-2242</a>, Dillinger PhD. <a href="https://scp-wiki.wikidot.com/glossary-of-terms" target="_blank" rel="noopener">SCiPNET</a> — сеть Фонда.<br><br><a href="https://commons.wikimedia.org/wiki/File:SCP_Foundation_logo.svg" target="_blank" rel="noopener">Логотип SCP</a> — ZiYueCommentary, TilmannR. Цвет инвертирован. <a href="https://commons.wikimedia.org/wiki/File:SCP_Foundation_(emblem).svg" target="_blank" rel="noopener">Эмблема</a> — far2, Aelanna и участники Wikimedia Commons. <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>.<br>Звуки: ArtificiallyInspired, VoiceBosch, Universfield, SoundEffectsFactory, Sanderboah, Helamangile, Freesound Community.');
+$('#about').onclick=()=>notice('О программе','<b>FOS 13.6</b><br>Site 25, архив Фонда SCP<br><br>Художественная имитация терминала. Вход не требует личных данных.<br><br>ОС Фонда из <a href="https://scp-wiki.wikidot.com/scp-2242" target="_blank" rel="noopener">SCP-2242</a>, Dillinger PhD. <a href="https://scp-wiki.wikidot.com/glossary-of-terms" target="_blank" rel="noopener">SCiPNET</a> — сеть Фонда.<br><br><a href="https://commons.wikimedia.org/wiki/File:SCP_Foundation_logo.svg" target="_blank" rel="noopener">Логотип SCP</a> — ZiYueCommentary, TilmannR. Цвет инвертирован. <a href="https://commons.wikimedia.org/wiki/File:SCP_Foundation_(emblem).svg" target="_blank" rel="noopener">Эмблема</a> — far2, Aelanna и участники Wikimedia Commons. <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>.<br>Звуки: ArtificiallyInspired, VoiceBosch, Universfield, SoundEffectsFactory, Sanderboah, Helamangile, Freesound Community.<br><br><a href="credits17.html" target="_blank" rel="noopener">Кинохроника и материалы кассеты</a>');
 $('dialog .close').onclick=()=>box.close();
 async function fullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notice('Полноэкранный режим','В этом браузере можно открыть файл в отдельном окне и нажать F11.')}}
 $('#expand').onclick=$('#fs2').onclick=fullscreen;
@@ -145,40 +145,44 @@ by('noticeSkip').onclick=()=>enterArchive(true);
 by('noticeContinue').onclick=()=>enterArchive(false);
 document.addEventListener('visibilitychange',()=>{lastFrame=performance.now()});
 let windows=[],lastFrame=0,time=0,st=0,drawn=-1,previousTick=-1;
-const answer=by('answer'),endEyes=by('endEyes');
+const answer=by('answer');
 const icon=type=>'<svg class="ico" aria-hidden="true"><use href="#'+type+'"/></svg>';
 function listing(head,rows){
  return '<div class="gridview"><table><thead><tr>'+head.map(a=>'<th>'+a+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(a=>'<td>'+a+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 }
+const twoPortraits='<div class="negatives"><figure><img src="media/sanchez.png" alt=""><figcaption>Снимок 01</figcaption></figure><figure><img src="media/roznitsky.png" alt=""><figcaption>Снимок 02</figcaption></figure></div>';
+const stairCamera='<video class="stairFeed" muted playsinline loop preload="auto" poster="media/lab17.jpg" src="media/unit17.mp4"></video>';
+const fieldMonitor='<div class="auxFeed">'+stairCamera+'<b>СБ-04　 /　 КАМ. 01</b><time></time></div>';
+const labMonitor='<div class="auxFeed"><img src="media/lab17.jpg" alt=""><b>КАМ. 03　 ЛАБОРАТОРИЯ</b><time></time></div>';
+const report='<div class="memo"><b>ИНЦИДЕНТ 480-1-А</b><hr>УВС-727　 /　 Служба безопасности<br><br>К материалам расследования приобщены записи с камер наблюдения.<br><br>Приложение 1. Видеозапись<br>Приложение 2. Фототаблица</div>';
+const secondScreen='<div class="remoteScreen"><div class="remoteFiles">'+icon('pc')+'Сеть'+icon('folder')+'Архив</div><div class="remoteStation"><strong>'+icon('pc')+' CAM 02 — Площадь</strong><canvas width="416" height="234"></canvas></div><div class="remoteReport"><strong>'+icon('doc')+' 480-1-А</strong>'+twoPortraits+'</div><div class="miniBar">▣　Пуск　　　▤　CAM 02 <time></time></div><i></i></div>';
 function buildWindows(){
  const menuRow='<div class="menus"><u>Ф</u>айл　 <u>П</u>равка　 <u>В</u>ид　 <u>С</u>правка</div>';
  const pc=icon('pc'),folder=icon('folder'),sheet=icon('doc');
  const task='<div class="load"><div></div></div>';
  const details=listing(['Имя','Размер','Тип'],[['Личные дела','', 'Папка'],['Видеозаписи','','Папка'],['INDEX.DAT','140 КБ','Файл данных'],['ACCESS.LOG','23 КБ','Журнал']].map((r,i)=>[(i<2?folder:sheet)+r[0],...r.slice(1)]));
- const files=listing(['Камера','Запись','Время'],[['CAM 01','КПП','03:17:39'],['CAM 02','Площадь','03:17:40'],['CAM 03','Вестибюль','03:17:40'],['CAM 04','Лифт','03:17:40']]);
+ const files=listing(['Камера','Запись','Время'],[['CAM 01','СБ-04','03:17:39'],['CAM 02','Площадь','03:17:40'],['CAM 03','Лаборатория','03:17:40'],['CAM 04','Лифт','03:17:40']]);
  const xfer='<div class="transfer">'+folder+'<span>·······</span>'+sheet+'<span>·······</span>'+pc+'</div>';
  const channel='<div class="inputPanel"><div>Линейный вход</div><canvas class="levelGraph" width="266" height="45"></canvas><div class="inputTicks"><span>−48</span><span>−36</span><span>−24</span><span>−12</span><span>0 дБ</span></div></div>';
- const graph='<div class="monitor"><svg viewBox="0 0 310 74" preserveAspectRatio="none"><path fill="none" stroke="#1f2" stroke-width="1.7" d="M0 49L9 39 15 43 23 43 29 55 38 56 41 13 47 49 58 51 65 34 71 55 76 51 82 43 89 47 94 13 98 61 108 57 118 50 129 54 133 65 142 30 147 32 155 59 166 57 174 43 182 38 192 53 198 55 205 47 215 54 223 42 233 45 239 34 243 30 253 36 260 30 270 42 280 20 285 8 293 14 303 5 310 7"/></svg></div>';
  // time, title, icon, width, desktop and narrow-screen positions, client content
  const jobs=[
  [.62,'Архив Фонда','folder',417,.045,.086,.04,.05,menuRow+'<div class="path">Адрес <span>'+folder+'SCiPNET&#92;archive</span></div>'+details+'<div class="status">Объектов: 4</div>'],
  [1.32,'Звук — СБ-04','pc',308,.92,.17,.94,.33,menuRow+channel+'<div class="status">Канал 02　　Средний / пик</div>'],
  [1.99,'Служба каталогов','dos',453,.11,.84,.16,.89,'<pre>FOS 13.6  [sb-04]\n\nКаталог: /archive\n\n   23 408   ACCESS.LOG\n  143 122   INDEX.DAT\n\nСчитано 166 530 байт.</pre>'],
- [2.23,'SCiPNET — SB-04','dos',458,.68,.64,.54,.67,'<img src="media/console-scp.png" alt="" class="terminalCapture">'],
- [2.54,'Сетевое окружение','pc',324,.71,.86,.81,.62,menuRow+'<div class="nodes">'+['SITE-25','СБ-04','Архив'].map(s=>'<span>'+pc+s+'</span>').join('')+'</div><div class="status">3 компьютера</div>'],
- [2.75,'Копирование','folder',325,.31,.16,.15,.13,xfer+'<div class="transferText">Копирование файла «INDEX.DAT»'+task+'</div>'],
- [3.18,'Просмотр событий','doc',458,.66,.045,.86,.78,menuRow+listing(['Время','Источник','Событие'],[['03:17:35','COM1','Архив подключён'],['03:17:36','СБ-04','Вход в систему'],['03:17:37','Архив','Доступ разрешён']])+'<div class="status">Журнал безопасности</div>'],
- [3.56,'Контроль сигнала','pc',298,.027,.46,.05,.41,'<div class="scopeBox"><canvas class="signalGraph" width="292" height="110"></canvas></div><div class="status">CAM 02　　 Звук</div>'],
- [3.89,'Архив видеозаписей','folder',385,.90,.64,.65,.19,menuRow+files+'<div class="status">Зона 25　　Каналов: 4</div>'],
- [4.13,'Диспетчер задач FOS','pc',336,.49,.935,.96,.96,'<div class="tabs">Приложения　Процессы　Быстродействие</div><div class="transferText">Загрузка ЦП'+graph+'</div><div class="status">Процессов: 23　　 Загрузка ЦП: 92%</div>'],
- [4.32,'Видеосервер','dos',372,.96,.28,.84,.31,'<pre>Служба видеонаблюдения\n\nПост:       СБ-04\nИсточник:   CAM 02\nРежим:      Просмотр\n\nСоединение установлено.</pre>'],
- [4.49,'Площадь — CAM 02','pc',284,.177,.627,.09,.67,'<div class="tabs">Свойства　　Изображение</div><div class="captureInfo">Источник　　CAM 02<br>Частота　　 24 кадра/с<br>Размер　　　872 × 490</div>'],
- [4.69,'Подключение к камере','key',338,.46,.4,.5,.5,'<div class="transferText">Открытие канала CAM 02…'+task+'</div>'],
+ [2.15,'Видеозапись — СБ-04','pc',358,.97,.04,.94,.06,fieldMonitor],
+ [2.43,'Фототаблица — 480-1-А','snapshot',363,.04,.22,.07,.51,menuRow+twoPortraits+'<div class="status">2 файла　　Только чтение</div>'],
+ [2.76,'SCiPNET — SB-04','dos',330,.18,.94,.43,.98,'<img src="media/console-scp.png" alt="" class="terminalCapture">'],
+ [2.98,'Отчёт — 480-1-А.txt','doc',392,.62,.86,.96,.80,menuRow+report],
+ [3.25,'Архив видеозаписей','folder',352,.48,.04,.02,.025,menuRow+files],
+ [3.49,'Контроль сигнала','pc',279,.015,.83,.09,.16,'<div class="scopeBox"><canvas class="signalGraph" width="292" height="110"></canvas></div><div class="status">CAM 02　　 Звук</div>'],
+ [3.72,'Видеосервер — канал 03','pc',456,.90,.48,.74,.39,'<div class="switchMonitor">'+labMonitor+secondScreen+'</div><div class="status linkStatus">Камера 03　　Лаборатория</div>'],
+ [4.23,'Копирование','folder',315,.29,.715,.07,.94,xfer+'<div class="transferText">Копирование «480-1-А»'+task+'</div>'],
+ [4.48,'Журнал соединений','doc',368,.15,.07,.17,.025,listing(['Время','Узел','Событие'],[['03:17:40','СБ-04','Сеанс открыт'],['03:17:41','СБ-02','Подключён экран']])],
  [5.09,'Видеонаблюдение — CAM 02','pc',592,.50,.48,.5,.5,'<div class="preview"><canvas width="704" height="396"></canvas><b>CAM 02</b></div>']
  ];
  previousTick=-1;
  for(const [at,title,type,width,x,y,xs,ys,contents] of jobs){
-  if(slow&&![.62,1.32,3.89,5.09].includes(at))continue;
+  if(slow&&![.62,2.15,2.43,2.98,3.72,5.09].includes(at))continue;
   const w=document.createElement('section'),index=windows.length;
   w.className='win spawned';w.hidden=true;w.setAttribute('aria-hidden','true');
   w.style.cssText='--x:'+x+';--y:'+y+';--xs:'+xs+';--ys:'+ys+';width:'+width+'px;z-index:'+(10+index);
@@ -186,7 +190,7 @@ function buildWindows(){
   desk.append(w);
   const tab=document.createElement('div');tab.hidden=true;tab.className='task tempTask';tab.setAttribute('aria-hidden','true');
   tab.innerHTML=icon(type)+'<span>'+title+'</span>';by('tray').before(tab);
-  windows.push({w,tab,at,load:w.querySelector('.load div'),preview:w.querySelector('.preview canvas'),scope:w.querySelector('.signalGraph'),level:w.querySelector('.levelGraph')});
+  windows.push({w,tab,at,unit:w.querySelector('.stairFeed'),screen:w.querySelector('.switchMonitor'),clock:w.querySelector('time'),load:w.querySelector('.load div'),preview:w.querySelector('.preview canvas'),scope:w.querySelector('.signalGraph'),level:w.querySelector('.levelGraph')});
  }
 }
 function flight(t){
@@ -197,13 +201,24 @@ function flight(t){
  if(terminal.textContent!==text){terminal.textContent=text;terminal.scrollTop=terminal.scrollHeight}
  meter.firstChild.style.transform='scaleX('+Math.min(1,Math.floor(t*10)/14)+')';
  by('driveLED').classList.toggle('busy',!slow&&t<5.12&&Math.floor(t*13)%3!==1);
- for(const {w,tab,at,load,preview,scope,level} of windows){
+ for(const {w,tab,at,load,preview,scope,level,unit,screen,clock} of windows){
   if(t<at)break;
   if(w.hidden){
    for(const p of desk.querySelectorAll('.active'))p.classList.remove('active');
    for(const p of bar.querySelectorAll('.pressed'))p.classList.remove('pressed');
    w.hidden=tab.hidden=false;w.classList.add('active');tab.classList.add('pressed');
-   if(preview&&!slow){cam.currentTime=0;cam.play().catch(()=>{})}
+   if(unit&&!slow)unit.play().catch(()=>{});
+   if((screen||preview)&&!slow&&cam.paused){cam.currentTime=0;cam.play().catch(()=>{})}
+  }
+  if(clock)clock.textContent='03:17:'+Math.floor(37+t);
+  if(screen){
+   if(t>=4.07&&!screen.classList.contains('redirected')){
+    screen.classList.add('redirected');
+    screen.nextElementSibling.textContent='Видеовыход　　СБ-02 / Экран 2';
+   }
+   if(t>=4.07&&cam.readyState>=2){
+    const c=screen.querySelector('canvas');c.getContext('2d').drawImage(cam,0,0,c.width,c.height)
+   }
   }
   if(load)load.style.transform='scaleX('+Math.min(1,Math.floor((t-at)*(at>4?39:9))/15)+')';
   if(!slow&&(scope||level))fx.draw(scope||level,!!scope);
@@ -212,7 +227,7 @@ function flight(t){
 }
 function clearEntry(){
  by('driveLED').classList.remove('busy');
- for(const {w,tab} of windows){w.remove();tab.remove()}
+ for(const {w,tab,unit} of windows){unit?.pause();w.remove();tab.remove()}
  windows=[];
  for(const w of [wall,bar,cmd,login])w.removeAttribute('style');
  meter.hidden=true;login.classList.remove('wait');
@@ -412,7 +427,7 @@ function scribble(t){
  if(ink.width!==Math.round(W*dpi)||ink.height!==Math.round(H*dpi)){ink.width=Math.round(W*dpi);ink.height=Math.round(H*dpi)}
  const ctx=chalk;
  ctx.setTransform(dpi,0,0,dpi,0,0);ctx.clearRect(0,0,W,H);
- ctx.strokeStyle='#fff';ctx.lineCap='round';ctx.lineJoin='round';ctx.shadowColor='#ffffffa3';
+ ctx.strokeStyle='#fff';ctx.lineCap='round';ctx.lineJoin='round';ctx.shadowColor='transparent';
  function write(index,x,y,width,tilt,age,duration,seed,alpha=1){
   if(age<0||age>=duration)return;
   const phrase=warnings[index],unit=Math.min(W*width/(10.2*phrase.length),H*.0076);
@@ -427,7 +442,7 @@ function scribble(t){
    const w=1.36+rnd()*.61;
    for(const path of paths){
     for(let n=0;n<2;n++){
-     ctx.shadowBlur=n?0:Math.min(16,unit*2.7)*dpi;
+     ctx.shadowBlur=0;
      ctx.lineWidth=n?.47:w;ctx.globalAlpha=(n?.58:1)*alpha;
      ctx.beginPath();
      for(let k=0;k<path.length;k+=2){

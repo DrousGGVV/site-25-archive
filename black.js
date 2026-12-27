@@ -1,79 +1,50 @@
 'use strict';
-const blackFile=by('blackfile'),reel=by('reel'),words=by('wordFrame');
-const tracks=[by('platform'),by('crossing'),by('void'),by('thermal'),by('rollcall')];
-// Seconds, background, composition and copy. Only the cassette controls make sound.
+const blackFile=by('blackfile'),reel=by('reel'),words=by('wordFrame'),cassette=by('cassette');
+// All moving pictures share one silent tape. The on-screen counter follows the media clock.
 const cuts=[
- [0,'station','opening','Основополагающий<br>принцип Фонда:'],
- [2.65,'station','command left','Обезопасить.'],
- [4.08,'blue','command right','Удержать.'],
- [5.50,'etch','command middle','Сохранить.'],
- [7.03,'clouds','present','Это работает до сих пор.'],
- [9.44,'blue','whose','Знаете ли вы,<b>КТО</b>спасал ваши жизни?'],
- [12.95,'platform','guard','Стоя на страже порядка.'],
- [15.17,'abyss','drown','В пучине.'],
- [16.95,'phantom','fear','В объятиях<br><b>страха.</b>'],
- [19.25,'negative','numbers','Люди с номерами<br>вместо имён.'],
- [22.10,'dark','staff agents','Агенты СБ.'],
- [23.68,'negative','staff research','Исследователи.'],
- [25.32,'dark','staff patrol','Оперативники.'],
- [26.98,'blue','alive','Они живы.'],
- [28.85,'empty','brief','Пока что.'],
- [30.57,'thermal','incident',''],
- [31.79,'empty','losses','<span>ПОГИБЛИ ПРИ ИСПОЛНЕНИИ</span><span class="lossRow" aria-label="Имя удалено"></span>'],
- [34.18,'rollcall','rollcall','На поверке их номера<br>ещё называли.'],
- [37.36,'phantom','verdict','Вы не переживёте<br>этот просмотр.'],
- [40.32,'redacted','missing','Ваш выбор сделан,<span class="censor" aria-label="Имя удалено"></span>'],
- [43.07,'empty','so','Так что:'],
- [44.56,'witness','inferno','Посмотрите им в глаза<br><strong>перед тем как<br>попасть в ад</strong>'],
- [49.64,'empty','blank','']
+ [0,'archive','motto','Обезопасить.'],
+ [1.9,'archive','motto','Удержать.'],
+ [3.8,'archive','motto','Сохранить.'],
+ [6,'portrait','staffBefore','Личный состав　/　До инцидента'],
+ [8,'portrait','stillAlive','Они живы.'],
+ [10,'lab','location','КАМ. 03　 ЛАБОРАТОРИЯ'],
+ [12.1,'lab','asideText','Пока что.'],
+ [13.5,'patrol','location','СБ-04　 НАГРУДНАЯ КАМЕРА'],
+ [18.5,'thermal','incident',''],
+ [19.667,'fault','drop',''],
+ [20.5,'burial','losses','Погибли при исполнении'],
+ [25.75,'formation','roll','<div>ВЕЧЕРНЯЯ ПОВЕРКА</div><ol><li><i></i> Нет ответа</li><li><i></i> Нет ответа</li><li><i></i> Нет ответа</li></ol>'],
+ [30.5,'black','outro','На поверке их номера<br>ещё называли.'],
+ [32.68,'black','blank','']
 ];
-const ending=50.48;
-by('seekTape').max=Math.floor(ending*10)*10;
-let rolling=false,elapsed=0,previous=0,cut=-1,cinemaId=0,deckTimer=0,prepared=false;
+const ending=33;
+let rolling=false,elapsed=0,previous=0,cut=-1,cinemaId=0,deckTimer=0,prepared=false,slideMode=false;
 function warmReel(){
- for(const v of tracks){
-  if(prepared&&!v.error)continue;
-  v.preload='auto';if(v.readyState<2||v.error)v.load()
- }
- prepared=true;
+ if(prepared&&!cassette.error)return;
+ cassette.preload='auto';cassette.load();prepared=true
 }
 function transport(){
- const stopped=!rolling||draggingTape||document.hidden||slow;
- for(let i=0;i<tracks.length;i++){
-  const video=tracks[i];
-  if(stopped||!liveTrack(i)){video.pause();continue}
-  if(video.paused)video.play().catch(()=>{})
- }
-}
-function liveTrack(i){
- const bg=cuts[Math.max(0,cut)][1];
- return [['station','platform','phantom','witness'],['blue','negative','dark','witness'],['etch','abyss','phantom','redacted','witness'],['thermal'],['rollcall']][i].includes(bg)
+ if(!rolling||draggingTape||document.hidden||slow||slideMode||phase!=='reel'){cassette.pause();return}
+ if(cassette.paused)cassette.play().catch(e=>{if(e.name!=='AbortError')slideMode=true})
 }
 function sceneFrame(force=false){
  const index=cuts.reduce((n,item,i)=>elapsed>=item[0]?i:n,0);
- const [start,bg,style,copy]=cuts[index];
+ const [start,bg,style,copy]=cuts[index],age=elapsed-start;
  if(index!==cut||force){
   cut=index;reel.dataset.bg=bg;words.className=style;
   words.innerHTML=copy;
-  const shots=[(elapsed+.31)%14.84,Math.max(0,elapsed-4.08)%30.36,(elapsed*.94)%1.4,elapsed-start,elapsed-start];
-  tracks.forEach((v,i)=>{
-   if(!liveTrack(i))return;
-   if(v.readyState>0&&(v.paused||force)&&Math.abs(v.currentTime-shots[i])>(i>=3 ? .025 : .23)){
-    try{v.currentTime=shots[i]}catch{}
-   }
-  });
-  transport();
-  if(!slow&&rolling&&copy){
-   words.animate([{clipPath:'inset(40% 0 30%)',translate:'-3% 0'},{clipPath:'inset(0 0 0)',translate:'0 0'}],{duration:126,easing:'steps(3)'})
+  if(force||slow||slideMode){
+   const frame=slow||slideMode?Math.min(start+.36,ending-.1):Math.min(elapsed,ending-.01);
+   if(Math.abs(cassette.currentTime-frame)>.012)cassette.currentTime=frame;
   }
+  transport()
  }
- const age=elapsed-start;
- reel.classList.toggle('lastLine',style==='inferno'&&age>1.3);
- reel.classList.toggle('wipe',!slow&&(age<.115||style==='missing'&&age>2.42));
+ if(style==='roll')words.querySelectorAll('li').forEach((row,i)=>row.style.visibility=age>.36+i*1.16?'visible':'hidden');
+ reel.classList.toggle('wipe',!slow&&age<.13&&[6,10,13.5,18.5,20.5,25.75].includes(start));
  by('strip').firstElementChild.style.transform='scaleX('+(elapsed/ending)+')';
  const second='00:'+String(Math.floor(elapsed)).padStart(2,'0');
  if(by('elapsed').textContent!==second)by('elapsed').textContent=second;
- const clock=bg==='thermal'&&!slow?['0:00:30','0:00:00','0:00:29','-:--:--'][Math.floor(age*6)%4]:'0:'+second;
+ const clock=bg==='fault'?'–:––:––':'0:'+second;
  if(by('vcrclock').textContent!==clock)by('vcrclock').textContent=clock;
  if(!slow&&rolling&&reel.classList.contains('controls'))fx.draw(by('vcrVU'));
  if(!draggingTape)by('seekTape').value=Math.floor(elapsed*100);
@@ -81,12 +52,17 @@ function sceneFrame(force=false){
 }
 function runReel(now){
  if(phase!=='reel')return;
- if(rolling&&!draggingTape&&!document.hidden)elapsed+=Math.min(.2,Math.max(0,now-previous)/1000);
+ if(rolling&&!draggingTape&&!document.hidden){
+  if(cassette.error)slideMode=true;
+  if(slow||slideMode)elapsed+=Math.min(.2,Math.max(0,now-previous)/1000);
+  else if(!cassette.seeking)elapsed=cassette.ended?ending:cassette.currentTime
+ }
  previous=now;
  if(elapsed>=ending){closeReel();return}
  if(rolling)sceneFrame();
  cinemaId=requestAnimationFrame(runReel)
 }
+
 function showDeck(){
  reel.classList.add('controls');clearTimeout(deckTimer);
  if(rolling)deckTimer=setTimeout(()=>reel.classList.remove('controls'),1850)
@@ -102,11 +78,11 @@ function openReel(){
  cancelScene();menu.hidden=true;setPhase('reel');warmReel();
  document.body.append(output);workspace.hidden=bar.hidden=true;
  reel.hidden=false;reel.focus({preventScroll:true});document.title='██████';
- elapsed=0;cut=-1;rolling=true;previous=performance.now();
+ elapsed=0;cut=-1;slideMode=false;rolling=true;previous=performance.now();
  fx.cue();fx.pulse('deckIn',1,.84);
  reel.classList.remove('controls','paused');by('freeze').textContent='Ⅱ';
  by('freeze').title='Пауза';by('freeze').setAttribute('aria-label','Пауза');
- tapeIndicator('ПУСК  ▶');sceneFrame();cinemaId=requestAnimationFrame(runReel)
+ tapeIndicator('ПУСК  ▶');showDeck();sceneFrame(true);cinemaId=requestAnimationFrame(runReel)
 }
 function closeReel(){
  if(phase!=='reel')return;
