@@ -169,11 +169,19 @@ function toggleAttachment(enlarge){
  stage.scrollTop=0;stage.scrollLeft=enlarge?(stage.scrollWidth-stage.clientWidth)/2:0
 }
 function attachmentView(n){
+ clearTimeout(gateTimer);
  if(!fileMenu.hidden)openFiles(false,true);
  if(!exhibit.open)cancelScan(catalog.querySelector('.loadStatus'));
  attachment=(n+parts.length)%parts.length;
  parts.forEach((p,i)=>p.hidden=i!==attachment);
  reread(parts[attachment],'attachment'+attachment);
+ const selected=parts[attachment];
+ if(selected.classList.contains('levGate')){
+  selected.querySelector('.levReadout').innerHTML='Вставьте карту в считыватель.<br>&gt; <span class="levCaret"></span>';
+  selected.querySelector('[data-read-key]').disabled=false;
+  selected.classList.remove('authorized');
+ }
+ if(selected.classList.contains('levAnti'))updateQuote(selected);
  const name=parts[attachment].dataset.name;
  by('attachmentTitle').querySelector('use').setAttribute('href',parts[attachment].classList.contains('extract')?'#doc':'#snapshot');
  by('attachmentName').textContent=name+' — FOS';
@@ -191,8 +199,43 @@ by('closeAttachment').onclick=()=>exhibit.close();
 by('prevAtt').onclick=()=>attachmentView(attachment-1);
 by('nextAtt').onclick=()=>attachmentView(attachment+1);
 by('attZoom').onclick=()=>toggleAttachment(!stage.classList.contains('magnify'));
-stage.onclick=e=>{if(e.target.closest('.raster'))by('attZoom').click()};
-exhibit.addEventListener('close',()=>{if(!exhibit.open)cancelScan(by('attachLoad'))});
+let gateTimer;
+function readGate(view,button){
+ const log=view.querySelector('.levReadout'),lines=[
+  'БРАВО   /   0-11-6-16-3826','Уровень допуска 4. Авторизован.',
+  'Ворота «Б» будут открыты.','Добро пожаловать обратно, майор.'
+ ];
+ const quiet=document.body.classList.contains('quietDisplay')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+ button.disabled=true;log.replaceChildren();
+ let row=0;
+ function showRow(){
+  const line=document.createElement('div');line.textContent=lines[row++];
+  log.append(line);
+  if(row<lines.length){
+   if(quiet)showRow();else gateTimer=setTimeout(showRow,row===3?620:320);
+  }else{
+   button.disabled=false;view.classList.add('authorized');
+  }
+ }
+ view.classList.remove('authorized');showRow();
+}
+function updateQuote(view,flip=false){
+ const line=view.querySelector('[data-first]');
+ if(flip)line.textContent=line.textContent===line.dataset.first?line.dataset.again:line.dataset.first;
+ view.querySelector('[data-compare]').textContent=line.textContent===line.dataset.first?'Перечитать запись':'Сверить с оригиналом';
+}
+stage.onclick=e=>{
+ const item=e.target.closest('[data-attachment]');
+ if(item){attachmentView(Number(item.dataset.attachment));stage.focus({preventScroll:true});return}
+ if(e.target.closest('[data-medical]')){
+  exhibit.close();displayPage(2);leaves[2].focus({preventScroll:true});return;
+ }
+ const key=e.target.closest('[data-read-key]');
+ if(key)readGate(parts[attachment],key);
+ if(e.target.closest('[data-compare]'))updateQuote(parts[attachment],true);
+ if(e.target.closest('.raster'))by('attZoom').click()
+};
+exhibit.addEventListener('close',()=>{if(!exhibit.open){clearTimeout(gateTimer);cancelScan(by('attachLoad'))}});
 exhibit.addEventListener('click',e=>{
  if(e.target===exhibit){
  const b=exhibit.getBoundingClientRect();

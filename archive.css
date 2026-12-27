@@ -1,0 +1,89 @@
+/* Desktop column. Keep all five files inside the area above the taskbar. */
+#record{--slot:0}#sanchez{--slot:1}#castor{--slot:2}#roznitsky{--slot:3}#levitsky{--slot:4}
+#workspace .personFile[data-case]{transform:none;top:calc(21px + var(--slot) * 103px)}
+@media(max-width:580px) and (min-height:730px){
+ #workspace .personFile[data-case]{top:calc(24% + var(--slot) * 100px)}
+}
+@media(min-height:471px) and (max-height:565px),(max-width:580px) and (min-height:471px) and (max-height:729px){
+ #workspace .personFile[data-case]{top:calc(15% + var(--slot) * 16.8%);gap:2px;left:3px;width:104px;padding:2px 0}
+ #workspace .personFile[data-case] svg{width:clamp(28px,6.3vh,39px);height:clamp(28px,6.3vh,39px)}
+ #workspace .personFile[data-case] span{font-size:13px;line-height:15px}
+ #workspace #blackfile{top:16%}
+ #workspace #lastSession {top:42%;bottom:auto}
+}
+@media(max-height:470px){
+ #workspace .personFile[data-case]{top:calc(6px + var(--slot) * 32%);gap:1px;left:4px;width:100px;padding-block:2px}
+ #workspace #roznitsky,#workspace #levitsky{left:108px;top:calc(6px + (var(--slot) - 3) * 32%)}
+ #workspace .personFile[data-case] span{font:13px/15px Tahoma,Arial,sans-serif}
+ #workspace .personFile[data-case] svg{width:min(37px,10vh);height:min(37px,10vh)}
+ #workspace #blackfile{top:0;right:9px}
+ #workspace #lastSession{top:34%;bottom:auto;right:0}
+ #workspace #staffIconButton{bottom:4px}
+}
+@media(max-width:440px) and (max-height:470px){
+ #workspace .personFile[data-case]{width:89px;left:0}
+ #workspace #roznitsky,#workspace #levitsky{left:91px}
+ #workspace #lastSession{width:110px}
+ #workspace .personFile[data-case] span{font-size:12px}
+}
+@media(max-height:295px){
+ #workspace .personFile[data-case] svg{width:23px;height:23px}
+ #workspace .personFile[data-case] span{font-size:11px;line-height:12px}
+ #workspace #lastSession{top:auto;bottom:2px}
+}
+#case[data-profile=levitsky] .files button{cursor:pointer;gap:4px}
+#case[data-profile=levitsky] .openLog{display:inline;text-align:left;font:inherit;white-space:normal;line-height:inherit;min-height:0}
+#case[data-profile=levitsky] .openLog .ico{margin-right:5px;vertical-align:-3px}
+#case[data-profile=levitsky] .files button span{font-size:11px;color:inherit}
+#case[data-profile=levitsky] .files button:active{box-shadow:var(--low)}
+.levActions{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 1em}
+.levActions button,#exhibitStage .levFault button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:5px 13px;font:14px/1.2 Tahoma,Arial,sans-serif;cursor:pointer}
+.levActions button:active,#exhibitStage .levFault button:active{padding:6px 12px 4px 14px}
+.levActions button:disabled{color:#777;text-shadow:1px 1px white;cursor:wait}
+.levNotes p+p{border-top:1px dotted #999;padding-top:.85em}
+.levIntercept{background:#121416;color:#ccc;padding:12px 14px;font:15px/1.6 Consolas,monospace;box-shadow:var(--low);margin-top:.65em}
+#case[data-profile=levitsky] .levIntercept .openLog{color:white}
+.levStrip,.levFile footer,.levHeaders{font:14px/1.45 Tahoma,Arial,sans-serif}
+.levStrip{display:flex;align-items:center;gap:8px;margin-bottom:1.55em;border-bottom:1px solid #969590;padding-bottom:.65em;color:#31323a}
+.levFile footer{border-top:1px solid #ababab;padding-top:.9em;margin:1.5em 0 .45em;color:#464646}
+.levFile a{color:#000080;display:inline-block;padding-bottom:4px}
+.levFile h2{margin-bottom:1em;font-size:1.19em}
+.levFile .levActions{margin:1.2em 0 0}
+.levHeaders{display:grid;grid-template-columns:max-content auto;gap:6px 18px;border-bottom:1px solid #999;padding-bottom:1em;margin-bottom:1.4em}
+.levHeaders b{color:#000080;font-weight:400}
+.levHeaders span:nth-child(odd){color:#464646}
+.levDispatch{margin:1em 0}
+.levDispatch>div{display:grid;grid-template-columns:max-content 1fr;gap:1.1em;padding:.6em 0;border-top:1px dotted #888}
+.levDispatch>div:last-child{border-bottom:1px dotted #888}
+.levRef{font-size:.92em;color:#444}
+.levAnti blockquote{margin:1.2em 0;padding-left:.9em;border-left:3px solid #28284a}
+.levPatch{display:flex;gap:1em;align-items:center;margin:0 0 1.15em}
+.levPatch svg{flex:none}
+#exhibitStage .extract.levGate{background:var(--win);padding:1em}
+.levGate .levStrip{margin-bottom:1em;border-bottom-color:#909090;box-shadow:0 1px white;color:#111}
+.levMachine{max-width:32em;margin:auto}
+.levCard{width:min(20.8em,100%);margin:1.3em auto;background:#ebebec;border:1px solid #17171b;border-radius:6px;overflow:hidden;font:1em/1.2 Consolas,'Courier New',monospace;color:#21212d;box-shadow:2px 3px #0003}
+.levBand,.levKeyID,.levFoot{display:flex;align-items:center;justify-content:space-between}
+.levBand{padding:.44em .95em;background:#5957c7;color:white;text-align:right;font-weight:bold}
+.levBand img{width:4.7em;filter:brightness(0) invert(1)}
+.levKeyID{padding:.74em .95em}
+.levKeyID strong{font:bold 1.5em/1.4 Arial,sans-serif}
+.levKeyID b{font:bold 2.4em Arial,sans-serif;color:#5957c7}
+.levMag{height:1.42em;background:#16171c}
+.levFoot{padding:.45em 1.2em;font-size:.81em}
+.levFoot i{height:1.4em;width:44%;background:repeating-linear-gradient(90deg,#121212 0 1px,transparent 1px 3px,#121212 3px 6px,transparent 6px 8px,#121212 8px 10px,transparent 10px 11px,#121212 11px 12px,transparent 12px 15px,#121212 15px 19px,transparent 19px 21px)}
+.levReadout{box-shadow:var(--low);background:#090b0d;color:#dddfde;min-height:8.1em;padding:1em;line-height:1.5}
+.levCaret{display:inline-block;background:currentColor;width:.6em;height:1em;vertical-align:text-bottom}
+.levGate.authorized .levReadout div:nth-child(2){color:#91db6c}
+#exhibitStage .extract.levMissing{display:flex;align-items:center;justify-content:center;background:#434547;padding:10px}
+.levFault{width:min(100%,25em);box-shadow:var(--high),3px 3px #202020;background:var(--win);margin:auto;padding:1.4em 1.2em 1em;display:grid;grid-template-columns:auto 1fr;gap:1em;font:.93em/1.4 Tahoma,Arial,sans-serif}
+.levFault h2{font-size:1.04em;margin-bottom:.6em}
+.levFault p{margin-bottom:.55em}
+.levFault code{font: .92em Consolas,monospace}
+.levFault button{grid-column:1/-1;justify-self:center}
+@media(max-width:430px){
+ .levCard{font-size:min(1em,4.6vw)}
+ .levReadout{padding:.7em}
+ .levFault{padding:1.1em .9em}
+ .levActions button{min-height:36px}
+}

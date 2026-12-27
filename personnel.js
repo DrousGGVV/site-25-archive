@@ -12,8 +12,8 @@ const employees=all('template[id^="case-"]').map(t=>{
  const rank=fields['Звание']||'—',access=fields['Уровень допуска'],position=fields['Должность'];
  const badge=dept.includes('безопасности')?'sbBadge':dept.includes('биохимии')?'labBadge':'neuroBadge';
  const site=t.dataset.site;
- const search=normal([name,full,fields['Фамилия, имя, отчество']||'',t.dataset.title,dept,code,label,site,rank,position,key].join(' '));
- return {key,dept,full,name,rank,access,position,code,label,site,badge,search,photo:tree.querySelector('.scan img,.blankPortrait svg')};
+ const search=normal([name,full,fields['Фамилия, имя, отчество']||'',t.dataset.title,dept,code,label,site,rank,position,key,t.dataset.aliases].join(' '));
+ return {key,dept,full,name,rank,access,position,code,label,site,badge:t.dataset.badge||badge,search,photo:tree.querySelector('.scan img,.blankPortrait svg')};
 });
 for(const dept of new Set(employees.map(e=>e.dept).sort()))filter.add(new Option(dept,dept));
 let current=null,sort='name',order=1,visible=[],selected;
@@ -92,7 +92,7 @@ function openPerson(person){
  w.task.dataset.initial=name[0];
  // Reuse the full reader in an isolated document so tabs, zoom and scroll stay independent.
  frame.fos={key,source:by('case-'+key),reader:baseCase,dialog:baseExhibit,symbols:$('body>svg'),fx,activate:()=>activate(w),close:()=>dismiss(w,true),fullscreen};
- frame.src='panel.html?v=14';el.append(frame);
+ frame.src='panel.html?v=16';el.append(frame);
 }
 function pick(item){
  selected=item;

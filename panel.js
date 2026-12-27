@@ -8,7 +8,7 @@ else{
  document.body.classList.toggle('quietDisplay',parent.document.body.classList.contains('quietDisplay'));
  document.body.append(host.symbols.cloneNode(true),doc,host.dialog.cloneNode(true),host.source.cloneNode(true));
  const script=document.createElement('script');
- script.src='reader.js?v=14';
+ script.src='reader.js?v=16';
  script.onload=()=>{
   startReader(host.key);
   by('fs2').onclick=host.fullscreen;
