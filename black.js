@@ -19,11 +19,28 @@ const cuts=[
 ];
 const ending=33;
 let rolling=false,elapsed=0,previous=0,cut=-1,cinemaId=0,deckTimer=0,prepared=false,slideMode=false;
+const tapeSource=cassette.getAttribute('src');
+let buffering=false,localTape;
 function warmReel(){
  if(prepared&&!cassette.error)return;
- cassette.preload='auto';cassette.load();prepared=true
+ prepared=true;
+ // Hosts without byte-range support cannot seek in a streamed MP4.
+ // Cache one short silent reel in memory there, keeping native streaming on Pages.
+ if(location.hostname.endsWith('.chatgpt.site')&&!localTape){
+  buffering=true;
+  fetch(tapeSource).then(r=>{if(!r.ok)throw Error('tape');return r.blob()})
+   .then(blob=>{localTape=URL.createObjectURL(blob)})
+   .catch(()=>{prepared=false})
+   .finally(()=>{
+    buffering=false;
+    cassette.src=localTape||tapeSource;
+    cassette.preload='auto';cassette.load();
+    if(phase==='reel')sceneFrame(true);
+   });
+ }else{cassette.preload='auto';cassette.load()}
 }
 function transport(){
+ if(buffering)return;
  if(!rolling||draggingTape||document.hidden||slow||slideMode||phase!=='reel'){cassette.pause();return}
  if(cassette.paused)cassette.play().catch(e=>{if(e.name!=='AbortError')slideMode=true})
 }
@@ -33,7 +50,7 @@ function sceneFrame(force=false){
  if(index!==cut||force){
   cut=index;reel.dataset.bg=bg;words.className=style;
   words.innerHTML=copy;
-  if(force||slow||slideMode){
+  if(!buffering&&(force||slow||slideMode)){
    const frame=slow||slideMode?Math.min(start+.36,ending-.1):Math.min(elapsed,ending-.01);
    if(Math.abs(cassette.currentTime-frame)>.012)cassette.currentTime=frame;
   }
@@ -52,7 +69,7 @@ function sceneFrame(force=false){
 }
 function runReel(now){
  if(phase!=='reel')return;
- if(rolling&&!draggingTape&&!document.hidden){
+ if(rolling&&!draggingTape&&!document.hidden&&!buffering){
   if(cassette.error)slideMode=true;
   if(slow||slideMode)elapsed+=Math.min(.2,Math.max(0,now-previous)/1000);
   else if(!cassette.seeking)elapsed=cassette.ended?ending:cassette.currentTime
