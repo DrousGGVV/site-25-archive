@@ -72,11 +72,14 @@ by('no').onclick=()=>{
  decision.hidden=feed.hidden=look.hidden=answer.hidden=true;
  chalk.clearRect(0,0,ink.width,ink.height);tc.clearRect(0,0,tape.width,tape.height);
  const panel=by('denied'),person=by('stranger'),caption=panel.querySelector('strong');
- person.currentTime=0;panel.hidden=false;panel.classList.remove('cut');
+ person.currentTime=0;panel.hidden=false;panel.classList.remove('cut','dead');
  if(!slow)person.play().catch(()=>{});
  document.title=caption.textContent='...';
  playScene(3.21,t=>{
-  if(t>1.56&&caption.textContent==='...'){document.title=caption.textContent='Пошёл вон';panel.classList.add('cut')}
+  if(t>=1.43&&!panel.classList.contains('cut')){
+   document.title=caption.textContent='ПОШЁЛ ВОН';panel.classList.add('cut')
+  }
+  if(!slow&&t>=3.06)panel.classList.add('dead')
  },leave);
 };
 function respond(){
