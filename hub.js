@@ -373,6 +373,7 @@ function ask(){
 }
 function marks(t,burst){
  if(slow)return;
+ syncPicture(t,burst);
  const stamp=Math.floor(t*18);if(stamp===drawn)return;drawn=stamp;
  const W=Math.min(1700,innerWidth),H=innerHeight;
  if(tape.width!==W||tape.height!==H){tape.width=W;tape.height=H}
@@ -456,7 +457,7 @@ function run(now){
  cameraFrame(time-5.96);
  if(time>=9.15)reveal();
  }else if(phase==='eyes'){
- gaze(time-st,-1);scribble(time-9.15);if(time>=10.568)ask();
+ syncPicture(time-st,time-st<.16?.92:.08);gaze(time-st,-1);scribble(time-9.15);if(time>=10.568)ask();
  }else if(phase==='question'){
  const t=time-10.568;scribble(time-9.15);gaze(t+1,t);marks(t,Math.max(1-ease(t,0,.24),1-ease(Math.abs(t-1.94),0,.085)));
  if(t>1.91&&yes.disabled){rail.style.visibility='';by('no').disabled=yes.disabled=false;yes.tabIndex=0}

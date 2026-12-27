@@ -21,13 +21,13 @@
 #stranger{width:100%;height:100%;object-fit:contain;display:block}
 #denied strong{position:absolute;inset:67% 0 auto;color:white;font:normal clamp(48px,8.5vmin,98px)/1.1 var(--ink);text-shadow:1px 2px 6px #000,0 0 15px #000}
 #denied.cut strong{font-family:CameraAlt,Camera,monospace}
-@media(prefers-reduced-motion:no-preference){#denied.cut #stranger{animation:disturb .18s steps(1) both}}
+@media(prefers-reduced-motion:no-preference){#denied.cut{animation:disturb .18s steps(1) both}}
 @keyframes disturb{0%{transform:translateX(-4%) scale(1.1)}34%{transform:translateX(6%) skew(-7deg);filter:contrast(1.5)}58%{transform:translateX(-1%)}100%{transform:none}}
 @media(max-aspect-ratio:4/5){#stranger{width:159%;margin-left:-29.5%;transform:translateY(-7%)}#denied strong{top:62%}}
 #texture{background:repeating-linear-gradient(#0001 0 1px,#0000 1px 3px),url(media/signal.gif) center top / 115% 435%;opacity:.18;mix-blend-mode:screen;animation:rtc .49s steps(2) infinite}
 @keyframes rtc{0%{background-position:0 0,40% 1%}50%{background-position:0 0,80% 6%}100%{background-position:0 0,10% 12%}}
 #reel.wipe #texture{opacity:.46;clip-path:polygon(0 5%,100% 5%,100% 9%,0 9%,0 64%,100% 64%,100% 82%,0 82%)}
-#reel.wipe .footage{transform:scale(1.045) translateX(.7%)}
+#reel.wipe #tapePicture{transform:scale(1.045) translateX(.7%)}
 #reel .deck{position:absolute;bottom:max(13px,env(safe-area-inset-bottom));left:3%;right:65px;display:flex;align-items:center;gap:4px;opacity:0;pointer-events:none;color:#eee;z-index:5}
 #reel.controls .deck,#reel.paused .deck,.deck:focus-within{opacity:1;pointer-events:auto}
 .deck button{background:#101212ba;color:white;border:1px solid #aaa7;box-shadow:none;min-width:36px;height:36px;padding:0;font:15px Arial;cursor:pointer}

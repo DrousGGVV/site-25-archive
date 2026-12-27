@@ -69,6 +69,7 @@ by('no').onclick=()=>{
  if(!slow)person.play().catch(()=>{});
  document.title=caption.textContent='...';
  playScene(3.21,t=>{
+  syncPicture(t,t>1.56&&t<1.78?1:.08);
   if(t>1.56&&caption.textContent==='...'){document.title=caption.textContent='Пошёл вон';panel.classList.add('cut')}
  },leave);
 };
@@ -79,7 +80,7 @@ function respond(){
  answer.hidden=false;
  by('returnEyes').src=slow?'media/watcher.jpg':'media/eyes.gif';
  by('reply').dataset.take='';
- playScene(7.86,drawReply,()=>showWorkspace())
+ playScene(7.86,t=>{drawReply(t);syncPicture(t,replyTakes.some(([at])=>t>=at&&t-at<.14)?.85:.05)},()=>showWorkspace())
 }
 // The lid is redrawn with a dry pen. The iris moves inside the contour, independently of the lid.
 function drawWatcher(frame,locked=false){

@@ -113,3 +113,10 @@ body[data-phase=answer]:has(#answer:not([hidden])) #skipIntro{display:flex}
 @media(max-width:580px){#bar #start,#bar #logoff,#bar #resumeFile,#caseControls button,#skipIntro{font-size:13px}#bar:has(#apps:not(:empty)) #start{font-size:0}}
 @media(max-height:679px){#workspace .personFile[data-case] span{font-size:12px;line-height:13px}}
 
+
+#tapePicture{position:absolute;inset:0;overflow:hidden;background:#030304;isolation:isolate}
+#tapePicture #texture{z-index:2;mix-blend-mode:overlay}
+#tapePicture:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background:repeating-linear-gradient(#03030322 0 1px,transparent 1px 3px)}
+body:not(.quietDisplay) :is(#film,#tapePicture).tracking{filter:url(#tracking21) brightness(var(--gain,1))}
+#reel.paused #tapePicture{filter:none;transform:none}
+.quietDisplay #tapePicture:after{display:none}

@@ -68,6 +68,7 @@ function sceneFrame(force=false){
   transport()
  }
  reel.classList.toggle('wipe',!slow&&age<.13&&[5.95,14.1,17.8,23.4,28.4,30,36.5,39.5,43.5].includes(start));
+ syncPicture(elapsed,reel.classList.contains('wipe')?1:age<.115?.49:bg==='fault'?.88:.045);
  by('strip').firstElementChild.style.transform='scaleX('+(elapsed/ending)+')';
  const second='00:'+String(Math.floor(elapsed)).padStart(2,'0');
  if(by('elapsed').textContent!==second)by('elapsed').textContent=second;

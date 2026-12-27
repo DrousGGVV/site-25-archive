@@ -299,3 +299,36 @@ new MutationObserver(()=>{
  visitor.refresh()
 }).observe(document.body,{attributes:true,attributeFilter:['data-phase']});
 
+
+// A single horizontal displacement per TV line, applied AFTER composing the picture and lettering.
+const syncPicture=(()=>{
+ const map=by('lineNoise'),width=by('trackingWidth'),patterns=[];
+ let last='',target=null;
+ function prepare(){
+  const strip=document.createElement('canvas');strip.width=2;strip.height=288;
+  const g=strip.getContext('2d');
+  for(let n=0;n<12;n++){
+   for(let y=0;y<288;){
+    const band=(y+288-23*n)%288<5;
+    const dx=band?(.86-n%2*1.6):.36*Math.sin(y*.35+n*2.7)+.5*(Math.random()-.5);
+    g.fillStyle='rgb('+Math.round(128+dx*125)+',128,128)';
+    const h=1+Math.floor(Math.random()*2);
+    g.fillRect(0,y,2,h);y+=h;
+   }
+   patterns.push(strip.toDataURL());
+  }
+ }
+ return function(t,amount=0){
+  if(slow||document.hidden)return;
+  const surface=phase==='reel'?by('tapePicture'):film;
+  const step=Math.floor(t*18),burst=Math.max(0,Math.min(1,amount)),key=phase+':'+step+':'+Math.round(burst*6);
+  if(last===key&&target===surface)return;
+  last=key;
+  if(!patterns.length)prepare();
+  if(target!==surface){target?.classList.remove('tracking');target=surface;target.classList.add('tracking')}
+  const strength=Math.min(innerWidth,1250)*.023*burst;
+  map.setAttribute('href',patterns[step%patterns.length]);
+  width.setAttribute('scale',(2.4+strength).toFixed(2));
+  surface.style.setProperty('--gain',(1-[0,.026,.008,.012,.034,.01][step%6]-burst*.125).toFixed(3));
+ }
+})();
