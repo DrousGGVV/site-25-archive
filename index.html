@@ -3,7 +3,7 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000"><title>Site 25 — Архив Фонда SCP</title><meta name="description" content="Site 25. Архив личных дел сотрудников Фонда SCP. Терминал FOS."><meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgdmVyc2lvbj0iMS4xIiB2aWV3Qm94PSIwIDAgMTM1IDEzNSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayI+CiA8Y2lyY2xlIGN4PSI2Ny43IiBjeT0iNzEuNSIgcj0iMzMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSI2Ii8+CiA8cGF0aCBkPSJtNTEuOSAxMS45aDMxLjdsMy4wNyAxMS40Ljk0NC4zOTFjMTkuNCA4LjAzIDMyIDI2LjkgMzIgNDcuOSAwIDIuMjYtLjE0OSA0LjUzLS40NDUgNi43N2wtLjEzMyAxLjAxIDguMzcgOC4zNy0xNS44IDI3LjQtMTEuNC0zLjA2LS44MDkuNjIzYy05LjA2IDYuOTUtMjAuMiAxMC43LTMxLjYgMTAuNy0xMS40IDZlLTUtMjIuNS0zLjc3LTMxLjYtMTAuN2wtLjgxLS42MjMtMTEuNCAzLjA2LTE1LjgtMjcuNCA4LjM3LTguMzctLjEzMy0xLjAxYy0uMjk2LTIuMjUtLjQ0NS00LjUxLS40NDUtNi43Ny4wMDAxNDEtMjEgMTIuNi0zOS45IDMyLTQ3LjlsLjk0NC0uMzkxeiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjQiLz4KIDxwYXRoIGlkPSJiIiBkPSJtNjQuNyAzMC42djI0aC01LjA4bDguMDggMTQgOC4wOC0xNGgtNS4wOGwtLjAwMDI2NS0yNGgtNS45OSIvPgogPHVzZSBpZD0iYSIgdHJhbnNmb3JtPSJyb3RhdGUoMTIwIDY3LjcgNzEuNSkiIHhsaW5rOmhyZWY9IiNiIi8+CiA8dXNlIHRyYW5zZm9ybT0icm90YXRlKDEyMCA2Ny43IDcxLjUpIiB4bGluazpocmVmPSIjYSIvPgo8L3N2Zz4K">
-<link rel="preload" href="media/boot.wav?v=11" as="fetch" crossorigin><link rel="stylesheet" href="screen.css?v=13"><link rel="preload" href="media/Camera.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="reader.css?v=11"><link rel="stylesheet" href="black.css?v=15"><link rel="stylesheet" href="personnel.css?v=14"></head>
+<link rel="preload" href="media/boot.wav?v=11" as="fetch" crossorigin><link rel="stylesheet" href="screen.css?v=13"><link rel="preload" href="media/Camera.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="reader.css?v=11"><link rel="stylesheet" href="black.css?v=14"><link rel="stylesheet" href="personnel.css?v=14"></head>
 <body data-phase="preflight">
 <dialog id="displayNotice" aria-labelledby="noticeHeading" aria-describedby="noticeDescription">
  <section>
@@ -173,16 +173,9 @@ sb-04&gt; login archive
 <div id="decision" hidden>
 <h1 id="question" data-ghost="Ты уверен?">Ты уверен?</h1>
 <div id="choices"><div id="rail"><div class="track" aria-hidden="true"><div id="progress"></div><i></i><b></b></div><button id="yes" title="Нажать или сдвинуть вправо" type="button" aria-describedby="question" disabled><span id="response">Да</span><i aria-hidden="true"></i></button></div>
-<button id="no" type="button" aria-label="Нет" aria-describedby="question" disabled><canvas id="noInk" width="600" height="320" aria-hidden="true">Нет</canvas></button></div>
+<button id="no" type="button" aria-describedby="question" disabled>Нет</button></div>
 </div></div>
-<div id="denied" hidden>
- <video id="stranger" muted playsinline preload="auto" poster="media/rollcall.jpg" src="media/rollcall.mp4"></video>
- <svg class="pauseMarks" viewBox="0 0 94 24" aria-hidden="true" fill="#efeee7">
-  <path d="M7 3 19 5 17 20 4 19 6 13 3 11Z M39 5 51 3 54 16 48 21 37 19Z M75 3 91 5 86 19 73 17Z"/>
- </svg>
- <div class="orderInk" aria-hidden="true"><canvas id="wordOut" width="1470" height="690"></canvas><canvas id="wordGone" width="1080" height="690"></canvas></div>
- <strong aria-live="polite"></strong>
-</div>
+<div id="denied" hidden><video id="stranger" muted playsinline preload="auto" poster="media/rollcall.jpg" src="media/rollcall.mp4"></video><strong aria-live="polite"></strong></div>
 <div id="answer" hidden aria-live="polite">
 <div id="dots"><img src="media/ellipsis.gif" alt="…"></div>
 <div id="laugh" hidden><img src="media/laugh.jpg" alt=""><span>Ха-ха-ха.</span></div>
@@ -405,4 +398,4 @@ sb-04&gt; login archive
 <p>Один из инженеров просил его не спрашивать у прототипов, как прошли выходные.</p></div>
 </div></template>
 
-<script src="hub.js?v=14"></script><script src="session.js?v=15"></script><script src="reader.js?v=14"></script><script src="black.js?v=14"></script><script src="personnel.js?v=14"></script><script src="lettering.js?v=15"></script></body></html>
+<script src="hub.js?v=14"></script><script src="session.js?v=14"></script><script src="reader.js?v=14"></script><script src="black.js?v=14"></script><script src="personnel.js?v=14"></script></body></html>
