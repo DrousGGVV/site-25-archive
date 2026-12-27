@@ -137,13 +137,36 @@ function aim(e){
  pointerX=dx/len;pointerY=dy/len;lastDraw=-1;
 }
 addEventListener('pointermove',aim,{passive:true});addEventListener('pointerdown',aim,{passive:true});
+const recent=by('lastSession'),historyKey='fos25:lastSession';
+let enteredAt=0;
+function rememberDesktop(key){
+ try{localStorage.setItem(historyKey,JSON.stringify({at:enteredAt,key}))}catch{}
+}
+function restoreDesktop(){
+ if(enteredAt)return;
+ enteredAt=Date.now();
+ let prior;
+ try{prior=JSON.parse(localStorage.getItem(historyKey))}catch{}
+ const icon=[...workspace.querySelectorAll('[data-case]')].find(el=>el.dataset.case===prior?.key);
+ rememberDesktop(icon?.dataset.case);
+ if(!Number.isFinite(prior?.at))return;
+ const date=new Date(prior.at);
+ if(!Number.isFinite(date.getTime()))return;
+ const when=date.toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+ recent.hidden=false;
+ recent.querySelector('b').textContent=icon?by('case-'+icon.dataset.case).dataset.task:when;
+ recent.title=when+(icon?' — '+by('case-'+icon.dataset.case).dataset.title:'');
+ recent.onclick=()=>icon?openRecord(icon.dataset.case):notice('Прошлый сеанс','Вход в систему — '+when+'<br>Личные дела не открывались.');
+ const r=recent.getBoundingClientRect();
+ aim({clientX:r.left+r.width/2,clientY:r.top+22});
+}
 function showWorkspace(restart=false){
  warmReel();
  cancelScene();if(restart)fx.cue();
  doc.hidden=film.hidden=decision.hidden=by('logoffFile').hidden=true;menu.hidden=true;cam.pause();eye.pause();
  workspace.hidden=bar.hidden=by('logoff').hidden=false;dock();
  setPhase('workspace');document.title='Рабочий стол — Зона 25';
- pointerX=pointerY=0;lastDraw=-1;
+ pointerX=pointerY=0;lastDraw=-1;restoreDesktop();
  const watch=now=>{
   if(phase!=='workspace')return;
   const frame=slow?0:Math.floor(now/94);
@@ -160,7 +183,7 @@ function openRecord(key){
  playScene(.74,t=>{if(t>.45)tearPicture(t-.45,'opening')},()=>{
   cancelScene();document.body.append(output);workspace.hidden=bar.hidden=by('logoff').hidden=true;
   doc.hidden=by('logoffFile').hidden=false;doc.scrollTop=0;doc.focus({preventScroll:true});
-  setPhase('file');startReader(key)
+  setPhase('file');startReader(key);rememberDesktop(key)
  })
 }
 for(const button of all('[data-case]'))button.onclick=()=>openRecord(button.dataset.case);

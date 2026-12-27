@@ -354,6 +354,13 @@ body[data-phase=opening] :is(#workspace,#bar){pointer-events:none}
 body[data-phase=answer] #sound{opacity:1;pointer-events:auto}
 
 #roznitsky{transform:translateY(309px)}
+#lastSession{left:auto;right:2px;top:122px;width:134px}
+#lastSession[hidden]{display:none}
+#lastSession b{font-weight:normal}
+@media(max-width:580px){#lastSession{top:calc(26% + 103px)}}
+@media(max-height:470px){#lastSession{top:109px}}
+@media(max-width:405px) and (max-height:605px) and (min-height:365px){#lastSession{top:auto;bottom:6px}}
+@media(max-height:238px){#lastSession{top:5px;right:98px}}
 @media(max-height:470px),(max-width:580px) and (max-height:605px){#roznitsky{transform:translate(126px,103px)}}
 @media(max-height:323px){#roznitsky{transform:translate(124px,0)}}
 @media(max-height:238px){#roznitsky{transform:translate(124px,90px)}}

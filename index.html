@@ -3,7 +3,7 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000"><title>Site 25 — Архив Фонда SCP</title><meta name="description" content="Site 25. Архив личных дел сотрудников Фонда SCP. Терминал FOS."><meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgdmVyc2lvbj0iMS4xIiB2aWV3Qm94PSIwIDAgMTM1IDEzNSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayI+CiA8Y2lyY2xlIGN4PSI2Ny43IiBjeT0iNzEuNSIgcj0iMzMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSI2Ii8+CiA8cGF0aCBkPSJtNTEuOSAxMS45aDMxLjdsMy4wNyAxMS40Ljk0NC4zOTFjMTkuNCA4LjAzIDMyIDI2LjkgMzIgNDcuOSAwIDIuMjYtLjE0OSA0LjUzLS40NDUgNi43N2wtLjEzMyAxLjAxIDguMzcgOC4zNy0xNS44IDI3LjQtMTEuNC0zLjA2LS44MDkuNjIzYy05LjA2IDYuOTUtMjAuMiAxMC43LTMxLjYgMTAuNy0xMS40IDZlLTUtMjIuNS0zLjc3LTMxLjYtMTAuN2wtLjgxLS42MjMtMTEuNCAzLjA2LTE1LjgtMjcuNCA4LjM3LTguMzctLjEzMy0xLjAxYy0uMjk2LTIuMjUtLjQ0NS00LjUxLS40NDUtNi43Ny4wMDAxNDEtMjEgMTIuNi0zOS45IDMyLTQ3LjlsLjk0NC0uMzkxeiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjQiLz4KIDxwYXRoIGlkPSJiIiBkPSJtNjQuNyAzMC42djI0aC01LjA4bDguMDggMTQgOC4wOC0xNGgtNS4wOGwtLjAwMDI2NS0yNGgtNS45OSIvPgogPHVzZSBpZD0iYSIgdHJhbnNmb3JtPSJyb3RhdGUoMTIwIDY3LjcgNzEuNSkiIHhsaW5rOmhyZWY9IiNiIi8+CiA8dXNlIHRyYW5zZm9ybT0icm90YXRlKDEyMCA2Ny43IDcxLjUpIiB4bGluazpocmVmPSIjYSIvPgo8L3N2Zz4K">
-<link rel="preload" href="media/boot.wav?v=11" as="fetch" crossorigin><link rel="stylesheet" href="screen.css?v=12"><link rel="preload" href="media/Camera.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="reader.css?v=11"><link rel="stylesheet" href="black.css?v=11"></head>
+<link rel="preload" href="media/boot.wav?v=11" as="fetch" crossorigin><link rel="stylesheet" href="screen.css?v=13"><link rel="preload" href="media/Camera.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="reader.css?v=11"><link rel="stylesheet" href="black.css?v=11"></head>
 <body data-phase="entry">
 <svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="dos" viewBox="0 0 18 18"><g shape-rendering="crispEdges"><path fill="#fff" d="M0 2h18v14H0z"/><path d="M1 3h16v12H1z"/><path fill="#102676" d="M1 3h16v2H1z"/><path fill="#fff" d="M3 7h3v1H3v3h3v1H3zM2 8h1v3H2zM7 8h1v1H7zM7 10h1v1H7zM9 7h1v2H9zM10 9h1v2h-1zM11 11h1v2h-1zM13 12h3v1h-3z"/></g></symbol>
@@ -46,6 +46,12 @@ sb-04&gt; login archive
 </main>
 <main id="workspace" hidden aria-label="Рабочий стол">
 <canvas id="observer" width="760" height="390" aria-hidden="true"></canvas>
+<button id="lastSession" class="personFile" hidden>
+<svg width="40" height="40" viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+<path fill="#101010" d="M5 1h16l7 7v21H5z"/><path fill="#aaa" d="M6 2h15l6 6v20H6z"/><path fill="white" d="M6 2h14v7h6v18H6z"/><path fill="#555" d="M9 6h8v1H9zm0 3h7v1H9zm0 3h14v1H9zm0 3h9v1H9z"/>
+<circle cx="22" cy="21" r="9" stroke="#111" fill="#078890"/><circle cx="22" cy="21" r="7" stroke="#064451" fill="#fff"/><path d="M22 16v5h4" fill="none" stroke="#111" stroke-width="1.5"/>
+<path fill="white" stroke="#111" d="M1 20h11v11H1z"/><path d="M3 29v-3l4-3H5v-1h5v5H9v-2z"/>
+</svg><span>Прошлый сеанс<br><b></b></span></button>
 <button id="blackfile" aria-label="Открыть чёрный файл" title="Открыть чёрный файл">
 <svg width="37" height="41" viewBox="0 0 32 36" shape-rendering="crispEdges" aria-hidden="true">
 <path stroke="#bdbdbd" stroke-width=".8" fill="#050607" d="M3 1h16l10 10v24H3Z"/><path fill="#626365" d="M19 1v10h10Z"/>
@@ -333,4 +339,4 @@ sb-04&gt; login archive
 <p>Один из инженеров просил его не спрашивать у прототипов, как прошли выходные.</p></div>
 </div></template>
 
-<script src="hub.js?v=12"></script><script src="session.js?v=11"></script><script src="reader.js?v=11"></script><script src="black.js?v=12"></script></body></html>
+<script src="hub.js?v=12"></script><script src="session.js?v=13"></script><script src="reader.js?v=11"></script><script src="black.js?v=12"></script></body></html>
