@@ -213,7 +213,7 @@ const fx=(()=>{
   }catch{}
  }
  const ready=Promise.all(['boot','crt','relay'].map(load));
- ready.then(()=>Promise.all(['switch','contact','latch','read','refuse','error','seek','seekAlt','deckIn','deckOut','detent','shuttle','fault','ghost','voice'].map(load)));
+ ready.then(()=>Promise.all(['switch','contact','latch','read','refuse','error','seek','seekAlt','deckIn','deckOut','detent','shuttle'].map(load)));
  function draw(canvas,scope=false){
   if(!canvas||!analyser)return;
   const c=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
@@ -264,7 +264,7 @@ const fx=(()=>{
  }
  function cue(name){unlock();kill();if(name)play(name);if(ac)play('crt',ac.currentTime+({latch:5.94,read:.76,refuse:3.76}[name]||0),name==='read'?.30:.20,.44)}
  function refresh(){control.setAttribute('aria-pressed',String(muted));control.title=muted?'Включить звук':'Выключить звук';control.setAttribute('aria-label',control.title)}
- control.onclick=()=>{unlock();muted=!muted;refresh();if(master)master.gain.setTargetAtTime(muted?0:.81,ac.currentTime,.008);if(!muted)play('switch')}
+ control.onclick=()=>{unlock();muted=!muted;refresh();if(master)master.gain.setTargetAtTime(muted?0:.81,ac.currentTime,.008);if(!muted&&phase!=='reel')play('switch')}
  refresh();
  document.addEventListener('visibilitychange',()=>{if(!ac||!playing.size)return;if(document.hidden)ac.suspend().catch(()=>{});else unlock()});
  document.addEventListener('click',e=>{

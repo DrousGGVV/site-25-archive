@@ -1,27 +1,27 @@
 'use strict';
 const blackFile=by('blackfile'),reel=by('reel'),words=by('wordFrame');
 const tracks=[by('platform'),by('crossing'),by('void')];
-// Seconds, background, composition, copy, sound and playback speed.
+// Seconds, background, composition and copy. Only the cassette controls make sound.
 const cuts=[
- [0,'station','opening','Основополагающий<br>принцип Фонда:','contact',.79],
- [2.65,'station','command left','Обезопасить.','switch',.92],
- [4.08,'blue','command right','Удержать.','switch',.84],
- [5.50,'etch','command middle','Сохранить.','switch',.68],
+ [0,'station','opening','Основополагающий<br>принцип Фонда:'],
+ [2.65,'station','command left','Обезопасить.'],
+ [4.08,'blue','command right','Удержать.'],
+ [5.50,'etch','command middle','Сохранить.'],
  [7.03,'platform','present','Это работает до сих пор.'],
- [9.44,'blue','whose','Знаете ли вы,<b>КТО</b>спасал ваши жизни?','read',.75],
+ [9.44,'blue','whose','Знаете ли вы,<b>КТО</b>спасал ваши жизни?'],
  [12.95,'platform','guard','Стоя на страже порядка.'],
- [15.17,'abyss','drown','В пучине.','contact',.63],
+ [15.17,'abyss','drown','В пучине.'],
  [16.95,'phantom','fear','В объятиях<br><b>страха.</b>'],
- [19.25,'negative','numbers','Люди с номерами<br>вместо имён.','switch',.52],
- [22.10,'dark','staff agents','Агенты СБ.','switch',1.05],
- [23.68,'negative','staff research','Исследователи.','switch',.91],
- [25.32,'dark','staff patrol','Оперативники.','switch',.76],
+ [19.25,'negative','numbers','Люди с номерами<br>вместо имён.'],
+ [22.10,'dark','staff agents','Агенты СБ.'],
+ [23.68,'negative','staff research','Исследователи.'],
+ [25.32,'dark','staff patrol','Оперативники.'],
  [26.98,'blue','alive','Они живы.'],
- [28.85,'empty','brief','Пока что.','contact',.74],
- [30.74,'phantom','verdict','Вы не переживёте<br>этот просмотр.','read',.63],
- [33.70,'redacted','missing','Ваш выбор сделан,<span class="censor" aria-label="Имя удалено"></span>','switch',.47],
+ [28.85,'empty','brief','Пока что.'],
+ [30.74,'phantom','verdict','Вы не переживёте<br>этот просмотр.'],
+ [33.70,'redacted','missing','Ваш выбор сделан,<span class="censor" aria-label="Имя удалено"></span>'],
  [36.45,'empty','so','Так что:'],
- [37.94,'witness','inferno','Посмотрите им в глаза<br><strong>перед тем как<br>попасть в ад</strong>','latch',1],
+ [37.94,'witness','inferno','Посмотрите им в глаза<br><strong>перед тем как<br>попасть в ад</strong>'],
  [43.02,'empty','blank','']
 ];
 const ending=43.86;
@@ -44,7 +44,7 @@ function liveTrack(i){
 }
 function sceneFrame(force=false){
  const index=cuts.reduce((n,item,i)=>elapsed>=item[0]?i:n,0);
- const [start,bg,style,copy,fxName,rate]=cuts[index];
+ const [start,bg,style,copy]=cuts[index];
  if(index!==cut||force){
   cut=index;reel.dataset.bg=bg;words.className=style;
   words.innerHTML=copy;
@@ -56,11 +56,6 @@ function sceneFrame(force=false){
    }
   });
   transport();
-  if(rolling&&!force){
-   const spot={0:'deckIn',5:'ghost',7:'voice',9:'fault',15:'voice',16:'fault',18:'ghost'}[index];
-   if(spot)fx.pulse(spot,index===15?.87:1,spot==='voice'?.40:.84);
-   else if(fxName)fx.pulse(fxName,rate,.49);
-  }
   if(!slow&&rolling&&copy){
    words.animate([{clipPath:'inset(40% 0 30%)',translate:'-3% 0'},{clipPath:'inset(0 0 0)',translate:'0 0'}],{duration:126,easing:'steps(3)'})
   }
@@ -101,7 +96,8 @@ function openReel(){
  document.body.append(output);workspace.hidden=bar.hidden=true;
  reel.hidden=false;reel.focus({preventScroll:true});document.title='██████';
  elapsed=0;cut=-1;rolling=true;previous=performance.now();
- fx.cue();reel.classList.remove('controls','paused');by('freeze').textContent='Ⅱ';
+ fx.cue();fx.pulse('deckIn',1,.84);
+ reel.classList.remove('controls','paused');by('freeze').textContent='Ⅱ';
  by('freeze').title='Пауза';by('freeze').setAttribute('aria-label','Пауза');
  tapeIndicator('ПУСК  ▶');sceneFrame();cinemaId=requestAnimationFrame(runReel)
 }
@@ -113,7 +109,6 @@ function closeReel(){
 function freezeReel(){
  if(phase!=='reel')return;
  rolling=!rolling;previous=performance.now();
- if(rolling)fx.cue();else fx.kill();
  fx.pulse('detent',rolling?1.12:.9,.8);
  tapeIndicator(rolling?'ПУСК  ▶':'ПАУЗА  Ⅱ');
  by('freeze').textContent=rolling?'Ⅱ':'▶';
@@ -125,14 +120,13 @@ function stepReel(d){
  const i=Math.max(0,cut+d);
  if(i>=cuts.length-1){closeReel();return}
  elapsed=cuts[i][0]+.20;previous=performance.now();
- if(rolling)fx.cue();else fx.kill();
  fx.pulse('shuttle',d>0?1.22:.86,.63);tapeIndicator(d>0?'ПЕРЕМОТКА  ▶▶':'ПЕРЕМОТКА  ◀◀');
  sceneFrame(true);showDeck()
 }
 const seekTape=by('seekTape');
 seekTape.oninput=()=>{
  const next=+seekTape.value/100;
- if(!draggingTape){if(rolling)fx.cue();else fx.kill();fx.pulse('shuttle',1,.64)}
+ if(!draggingTape)fx.pulse('shuttle',1,.64);
  draggingTape=true;tapeIndicator(next<elapsed?'◀◀':'▶▶');
  elapsed=next;previous=performance.now();sceneFrame(true);showDeck()
 };
