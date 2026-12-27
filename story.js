@@ -1,65 +1,4 @@
 'use strict';
-// A single silent master keeps all four camera clocks locked, including on phones.
-const gridVideo=by('gridFeed'),gridStill=by('gridStill'),gridScreen=$('#mosaic canvas');
-const monitor=gridScreen.getContext('2d',{alpha:false});
-let lastMonitor=-1;
-function startGrid(){
- by('mosaic').hidden=false;lastMonitor=-1;
- if(!slow){gridVideo.currentTime=0;gridVideo.play().catch(()=>{})}
-}
-function endGrid(){
- gridVideo.pause();by('mosaic').hidden=true
-}
-const angles=[
- ['01','ПЛАТФОРМА',.434],
- ['02','ПЛОЩАДЬ',.47],
- ['03','ЛАБОРАТОРИЯ',.3],
- ['04','ПЕРЕХОД',.685]
-];
-function drawGrid(t){
- if(t>=4.4){if(!by('mosaic').hidden)endGrid();return}
- const frame=Math.floor(20*t);if(frame===lastMonitor)return;
- const feed=(!slow&&gridVideo.readyState>=2)?gridVideo:gridStill;
- if(feed===gridStill&&!gridStill.naturalWidth)return;
- lastMonitor=frame;
- const d=Math.min(2,devicePixelRatio,1680/innerWidth,1680/innerHeight);
- const w=Math.round(innerWidth*d/2),h=Math.round(innerHeight*d/2),c=monitor;
- if(gridScreen.width!==w*2||gridScreen.height!==h*2){gridScreen.width=w*2;gridScreen.height=h*2}
- c.fillStyle='#050506';c.fillRect(0,0,w*2,h*2);
- angles.forEach(([n,label,x],i)=>{
-  const left=i%2,row=i>>1;
-  c.save();c.translate(left*w,row*h);c.beginPath();c.rect(2,2,w-4,h-4);c.clip();
-  const scale=Math.max(w/640,h/360),sw=w/scale,sh=h/scale;
-  c.drawImage(feed,left*640+(640-sw)*x,row*360+(360-sh)*.5,sw,sh,0,0,w,h);
-  c.fillStyle='#0307082e';c.fillRect(0,0,w,h);
-  c.fillStyle='#0a0a0c29';for(let j=0;j<h;j+=3)c.fillRect(0,j,w,1);
-  const fs=Math.min(w*.06,h*.062,22*d),pad=w*.046;
-  c.font='bold '+fs+'px "Courier New",monospace';c.textAlign='left';c.fillStyle='#f0f1eb';c.shadowColor='#080a09';c.shadowBlur=2;c.shadowOffsetX=1;c.shadowOffsetY=1;
-  c.fillText('CAM '+n,pad,pad+fs*.85);
-  c.fillText(label,pad,h-pad);
-  c.textAlign='right';c.fillText(stamp.textContent.slice(0,8),w-pad,pad+fs*.85);
-  c.restore();
- })
-}
-
-const early=by('early');
-let signalled=0,choiceTimer;
-function signalAnswer(){
- if(phase!=='question'||yes.disabled||!early.hidden)return;
- signalled=performance.now();early.querySelector('time').textContent=stamp.textContent.slice(0,8);
- early.hidden=false
-}
-yes.addEventListener('focus',signalAnswer);
-yes.addEventListener('pointerenter',signalAnswer);
-document.addEventListener('pointermove',e=>{
- if(phase!=='question'||yes.disabled||!early.hidden||e.pointerType==='touch')return;
- const r=yes.getBoundingClientRect();
- if(e.clientX>=r.left-34&&e.clientX<=r.right+22&&e.clientY>=r.top-30&&e.clientY<=r.bottom+30)signalAnswer();
-},{passive:true});
-function commitChoice(){
- signalAnswer();yes.disabled=by('no').disabled=true;
- choiceTimer=setTimeout(()=>{if(phase==='question')respond()},Math.max(60,690-(performance.now()-signalled)));
-}
 const replyTakes=[
  [0,'<span class="dots">...</span>'],
  [1.13,'<span class="laugh a">Ха</span>'],
@@ -212,13 +151,12 @@ const visitor=(()=>{
   }
   if(task==='cctv'){
    show('Архив наблюдения','СБ-04    /    03:17:42');
-   const cams=angles.map(([n,place])=>line('CAM '+n+'     '+place,'snapshot'));
-   const a=pick([0,1,2,3]);await pause(560,870);await inspect(cams[a]);
-   show('CAM '+angles[a][0]+'    /    '+angles[a][1],'03:17:42    ▷');
+   const recording=line('CAM 02     ПЛОЩАДЬ','snapshot');
+   await pause(560,870);await inspect(recording);
+   show('CAM 02    /    ПЛОЩАДЬ','03:17:42    ▷');
    main.className='cameraReplay';
    const movie=document.createElement('video');movie.muted=true;movie.playsInline=true;
-   movie.src=gridVideo.src;movie.poster=gridStill.src;
-   movie.style.left=a%2?'-100%':'0';movie.style.top=a>1?'-100%':'0';
+   movie.src=cam.src;movie.poster=cam.poster;
    main.append(movie);signal.addEventListener('abort',()=>movie.pause(),{once:true});
    movie.play().catch(()=>{});
    await go(main,rand(.20,.61),.3);await pause(1000,1640);
@@ -358,8 +296,6 @@ const visitor=(()=>{
  return {refresh,visit};
 })();
 new MutationObserver(()=>{
- if(phase!=='camera')endGrid();
- if(phase!=='question'){clearTimeout(choiceTimer);early.hidden=true}
  visitor.refresh()
 }).observe(document.body,{attributes:true,attributeFilter:['data-phase']});
 

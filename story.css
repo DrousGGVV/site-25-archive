@@ -6,14 +6,7 @@
 #denied strong{letter-spacing:.01em}
 #yes,#no{font-size:clamp(29px,4.7vh,46px)}
 .remoteScreen i{display:none}
-#mosaic,#mosaic canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#mosaic{z-index:4;background:#030304}
-#early{position:absolute;right:5.7%;bottom:13%;background:var(--win);box-shadow:var(--high),2px 3px #000b;padding:3px;z-index:5;pointer-events:none;font:14px/1.35 Tahoma,Arial,sans-serif;color:#121212}
-#early header,#otherWindow header{padding:3px 6px;background:#101d69;color:white;font:bold 13px Tahoma,Arial,sans-serif}
-#early div{margin:4px 1px 1px;padding:8px 10px;background:#f4f4f1;box-shadow:var(--low)}
-#early time{font:14px "Courier New",monospace}
-@media(max-width:620px){#early{right:4%;bottom:9%}}
-@media(max-height:520px){#early{right:2%;top:4%;bottom:auto;font-size:12px}#early header{font-size:11px}#early div{padding:4px 6px}}
+#otherWindow header{padding:3px 6px;background:#101d69;color:white;font:bold 13px Tahoma,Arial,sans-serif}
 #answer{background:#010101}
 #reply{position:absolute;inset:0;z-index:2;pointer-events:none;font:normal min(16vw,14vh,165px)/1 var(--ink);color:#edece6}
 #reply span{position:absolute;white-space:nowrap;transform:translate(-50%,-50%) rotate(var(--angle,0deg));left:50%;top:49%}
@@ -112,7 +105,7 @@ body[data-phase=answer]:has(#answer:not([hidden])) #skipIntro{display:flex}
 #otherWindow .query.on{color:white;background:#000080}
 #otherWindow .readout{background:black;color:#dadede}
 #otherWindow main.cameraReplay{position:relative;background:black;padding:0}
-#otherWindow main.cameraReplay video{position:absolute;width:200%;height:200%;object-fit:fill;max-width:none}
+#otherWindow main.cameraReplay video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:none}
 #otherWindow main.portraits{display:flex;align-items:stretch;justify-content:center;gap:4px;padding:4px;background:#353535}
 #otherWindow .portraits figure{margin:0;width:46%;overflow:hidden}
 #otherWindow .portraits img{width:100%;height:100%;object-fit:cover;margin:0;max-height:none;filter:grayscale(1)}

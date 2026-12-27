@@ -292,9 +292,9 @@ const fx=(()=>{
    if(s!==serial||!ac)return;
    zero=ac.currentTime+.025;audioClock=ac.state==='running';
    if(!audioClock)ac.resume().then(()=>{if(s===serial&&time<.4)audioClock=true}).catch(()=>{});
-   play('boot',zero);play('relay',zero+12.968,1,2.77);
+   play('boot',zero);play('relay',zero+10.568,1,2.77);
    const v=play('crt',zero,.89,.44);
-   if(v){v.setValueAtTime(.9,zero+4);v.linearRampToValueAtTime(1.38,zero+5.88);v.setValueAtTime(.8,zero+10.78);v.linearRampToValueAtTime(0,zero+10.96);v.setValueAtTime(0,zero+11.64);v.linearRampToValueAtTime(.42,zero+11.95)}
+   if(v){v.setValueAtTime(.9,zero+4);v.linearRampToValueAtTime(1.38,zero+5.88);v.setValueAtTime(.8,zero+8.38);v.linearRampToValueAtTime(0,zero+8.56);v.setValueAtTime(0,zero+9.24);v.linearRampToValueAtTime(.42,zero+9.55)}
   })
  }
  function cue(name){unlock();kill();if(name)play(name);if(ac)play('crt',ac.currentTime+({read:.76,refuse:3.76}[name]||0),name==='read'?.30:.20,.44)}
@@ -343,13 +343,13 @@ function camera(){
  document.body.append(output);desk.hidden=bar.hidden=wall.hidden=true;
  clearEntry();film.hidden=false;look.hidden=true;decision.hidden=true;yes.disabled=true;answer.hidden=true;
  doc.hidden=true;feed.hidden=false;if(cam.paused&&!slow)cam.play().catch(()=>{});
- setPhase('camera');startGrid();drawn=-1;cameraFrame(0);
+ setPhase('camera');drawn=-1;cameraFrame(0);
 }
 function cameraFrame(t){
  const frames=Math.floor((t+.87)*24);
  const s=(42+Math.floor(frames/24))%86400,zz=v=>String(v).padStart(2,'0');
  stamp.textContent=[(3+Math.floor((17+Math.floor(s/60))/60))%24,(17+Math.floor(s/60))%60,s%60,frames%24].map(zz).join(':');
- if(phase==='camera'){drawGrid(t);if(!slow)marks(t,.04)}
+ if(!slow&&phase==='camera')marks(t,.04)
 }
 function reveal(){
  look.hidden=false;eye.currentTime=0;
@@ -454,11 +454,11 @@ function run(now){
  if(time>=5.96)camera();
  }else if(phase==='camera'){
  cameraFrame(time-5.96);
- if(time>=11.55)reveal();
+ if(time>=9.15)reveal();
  }else if(phase==='eyes'){
- gaze(time-st,-1);scribble(time-11.55);if(time>=12.968)ask();
+ gaze(time-st,-1);scribble(time-9.15);if(time>=10.568)ask();
  }else if(phase==='question'){
- const t=time-12.968;scribble(time-11.55);gaze(t+1,t);marks(t,Math.max(1-ease(t,0,.24),1-ease(Math.abs(t-1.94),0,.085)));
+ const t=time-10.568;scribble(time-9.15);gaze(t+1,t);marks(t,Math.max(1-ease(t,0,.24),1-ease(Math.abs(t-1.94),0,.085)));
  if(t>1.91&&yes.disabled){rail.style.visibility='';by('no').disabled=yes.disabled=false;yes.tabIndex=0}
 
  }else return;
@@ -475,11 +475,11 @@ function moveYes(n){
 function confirmFile(){
  if(phase!=='question'||yes.disabled)return;
  rail.classList.remove('sliding');rail.classList.add('done');moveYes(1);
- hold=null;cancelAnimationFrame(raf);commitChoice();
+ hold=null;cancelAnimationFrame(raf);yes.disabled=by('no').disabled=true;respond();
 }
 yes.onpointerdown=e=>{
  if(phase!=='question'||yes.disabled||e.button!==0||hold)return;
- signalAnswer();yes.setPointerCapture(e.pointerId);
+ yes.setPointerCapture(e.pointerId);
  hold={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
  rail.classList.add('sliding');
 };
