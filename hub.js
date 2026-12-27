@@ -1,7 +1,7 @@
 'use strict';
 const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)], by=id=>document.getElementById(id);
 const login=by('login'),cmd=by('console'),menu=by('menu'),desk=by('desktop'),bar=by('bar'),film=by('film'),doc=by('case'),pin=by('pin'),box=by('box'),terminal=by('terminal'),initial=terminal.textContent;
-let phase='entry',drag=null,raf=0;
+let phase='preflight',drag=null,raf=0;
 function focusWindow(w){
  w.hidden=false;
  for(const x of [login,cmd]){
@@ -74,7 +74,7 @@ pin.oninput=()=>pin.value=pin.value.replace(/[^0-9]/g,'').slice(0,4);
 pin.onfocus=()=>pin.select();
 
 const wall=by('wall'),look=by('look'),eye=by('eyes'),decision=by('decision'),haunt=by('haunt'),yes=by('yes'),rail=by('rail'),tape=by('tape'),tc=tape.getContext('2d'),meter=by('meter');
-const slow=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let slow=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp=n=>Math.min(1,Math.max(0,n)),curve=x=>clamp(x)**2*(3-2*clamp(x)),ease=(t,a,b)=>curve((t-a)/(b-a));
 const easeOut='steps(4)';
 const setPhase=s=>{phase=s;document.body.dataset.phase=s};
@@ -123,7 +123,26 @@ function movement(e){
  }
 }
 addEventListener('pointermove',movement,{passive:true});
-intro();
+const displayNotice=by('displayNotice'),lessMotion=by('lessMotion');
+try{slow=slow||localStorage.getItem('fos25:reduce')==='1'}catch{}
+lessMotion.checked=slow;
+displayNotice.oncancel=e=>e.preventDefault();
+displayNotice.showModal();
+function enterArchive(skip){
+ if(phase!=='preflight'||displayNotice.classList.contains('closing'))return;
+ slow=lessMotion.checked;
+ try{localStorage.setItem('fos25:reduce',slow?'1':'0')}catch{}
+ document.body.classList.toggle('quietDisplay',slow);
+ displayNotice.classList.add('closing');
+ if(skip)fx.unlock();
+ const enter=()=>{
+  displayNotice.close();setPhase('entry');
+  if(skip)by('skipIntro').click();else intro()
+ };
+ if(slow)enter();else setTimeout(enter,280)
+}
+by('noticeSkip').onclick=()=>enterArchive(true);
+by('noticeContinue').onclick=()=>enterArchive(false);
 document.addEventListener('visibilitychange',()=>{lastFrame=performance.now()});
 let windows=[],lastFrame=0,time=0,st=0,drawn=-1,previousTick=-1;
 const answer=by('answer'),endEyes=by('endEyes');
@@ -145,6 +164,7 @@ function buildWindows(){
  [.62,'Архив Фонда','folder',417,.045,.086,.04,.05,menuRow+'<div class="path">Адрес <span>'+folder+'SCiPNET&#92;archive</span></div>'+details+'<div class="status">Объектов: 4</div>'],
  [1.32,'Звук — СБ-04','pc',308,.92,.17,.94,.33,menuRow+channel+'<div class="status">Канал 02　　Средний / пик</div>'],
  [1.99,'Служба каталогов','dos',453,.11,.84,.16,.89,'<pre>FOS 13.6  [sb-04]\n\nКаталог: /archive\n\n   23 408   ACCESS.LOG\n  143 122   INDEX.DAT\n\nСчитано 166 530 байт.</pre>'],
+ [2.23,'SCiPNET — SB-04','dos',458,.68,.64,.54,.67,'<img src="media/console-scp.png" alt="" class="terminalCapture">'],
  [2.54,'Сетевое окружение','pc',324,.71,.86,.81,.62,menuRow+'<div class="nodes">'+['SITE-25','СБ-04','Архив'].map(s=>'<span>'+pc+s+'</span>').join('')+'</div><div class="status">3 компьютера</div>'],
  [2.75,'Копирование','folder',325,.31,.16,.15,.13,xfer+'<div class="transferText">Копирование файла «INDEX.DAT»'+task+'</div>'],
  [3.18,'Просмотр событий','doc',458,.66,.045,.86,.78,menuRow+listing(['Время','Источник','Событие'],[['03:17:35','COM1','Архив подключён'],['03:17:36','СБ-04','Вход в систему'],['03:17:37','Архив','Доступ разрешён']])+'<div class="status">Журнал безопасности</div>'],
@@ -183,7 +203,7 @@ function flight(t){
    for(const p of desk.querySelectorAll('.active'))p.classList.remove('active');
    for(const p of bar.querySelectorAll('.pressed'))p.classList.remove('pressed');
    w.hidden=tab.hidden=false;w.classList.add('active');tab.classList.add('pressed');
-   if(preview){cam.currentTime=0;cam.play().catch(()=>{})}
+   if(preview&&!slow){cam.currentTime=0;cam.play().catch(()=>{})}
   }
   if(load)load.style.transform='scaleX('+Math.min(1,Math.floor((t-at)*(at>4?39:9))/15)+')';
   if(!slow&&(scope||level))fx.draw(scope||level,!!scope);
@@ -213,7 +233,7 @@ const fx=(()=>{
   }catch{}
  }
  const ready=Promise.all(['boot','crt','relay'].map(load));
- ready.then(()=>Promise.all(['switch','contact','latch','read','refuse','error','seek','seekAlt','deckIn','deckOut','detent','shuttle'].map(load)));
+ ready.then(()=>Promise.all(['switch','contact','read','refuse','error','seek','seekAlt','deckIn','deckOut','detent','shuttle'].map(load)));
  function draw(canvas,scope=false){
   if(!canvas||!analyser)return;
   const c=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
@@ -262,13 +282,13 @@ const fx=(()=>{
    if(v){v.setValueAtTime(.9,zero+4);v.linearRampToValueAtTime(1.38,zero+5.88);v.setValueAtTime(.8,zero+8.38);v.linearRampToValueAtTime(0,zero+8.56);v.setValueAtTime(0,zero+9.24);v.linearRampToValueAtTime(.42,zero+9.55)}
   })
  }
- function cue(name){unlock();kill();if(name)play(name);if(ac)play('crt',ac.currentTime+({latch:5.94,read:.76,refuse:3.76}[name]||0),name==='read'?.30:.20,.44)}
+ function cue(name){unlock();kill();if(name)play(name);if(ac)play('crt',ac.currentTime+({read:.76,refuse:3.76}[name]||0),name==='read'?.30:.20,.44)}
  function refresh(){control.setAttribute('aria-pressed',String(muted));control.title=muted?'Включить звук':'Выключить звук';control.setAttribute('aria-label',control.title)}
- control.onclick=()=>{unlock();muted=!muted;refresh();if(master)master.gain.setTargetAtTime(muted?0:.81,ac.currentTime,.008);if(!muted&&phase!=='reel')play('switch')}
+ control.onclick=()=>{unlock();muted=!muted;refresh();if(master)master.gain.setTargetAtTime(muted?0:.81,ac.currentTime,.008);if(!muted&&phase!=='reel'&&phase!=='answer')play('switch')}
  refresh();
  document.addEventListener('visibilitychange',()=>{if(!ac||!playing.size)return;if(document.hidden)ac.suspend().catch(()=>{});else unlock()});
  document.addEventListener('click',e=>{
-  if(!e.target.closest('button,a')||e.target.closest('#sound,#yes,[data-case],#blackfile,#reel,#logoff,#logoffFile,.default'))return;
+  if(phase==='preflight'||phase==='answer'||!e.target.closest('button,a')||e.target.closest('#displayNotice,#sound,#yes,#no,#skipIntro,[data-case],#blackfile,#reel,#logoff,#logoffFile,.default'))return;
   unlock();play(e.target.closest('article')?'contact':'switch',undefined,.63);
  },true);
  function pulse(key,rate=1,vol=.5){
@@ -297,10 +317,17 @@ function begin(){
  still(cmd);still(login);buildWindows();
  time=0;startSound.then(()=>{if(phase==="drift"){lastFrame=performance.now();raf=requestAnimationFrame(run)}});
 }
+by('skipIntro').onclick=()=>{
+ if(!['entry','drift','camera','eyes','question','answer'].includes(phase))return;
+ cancelAnimationFrame(raf);clearEntry();hold=null;drag=null;yes.disabled=true;
+ desk.hidden=wall.hidden=feed.hidden=look.hidden=true;
+ chalk.clearRect(0,0,ink.width,ink.height);tc.clearRect(0,0,tape.width,tape.height);
+ showWorkspace(true);
+};
 function camera(){
  document.body.append(output);desk.hidden=bar.hidden=wall.hidden=true;
  clearEntry();film.hidden=false;look.hidden=true;decision.hidden=true;yes.disabled=true;answer.hidden=true;
- doc.hidden=true;feed.hidden=false;if(cam.paused)cam.play().catch(()=>{});
+ doc.hidden=true;feed.hidden=false;if(cam.paused&&!slow)cam.play().catch(()=>{});
  setPhase('camera');drawn=-1;cameraFrame(0);
 }
 function cameraFrame(t){
@@ -316,6 +343,7 @@ function reveal(){
  gaze(0,-1);setPhase('eyes');st=time;
 }
 function ask(){
+ by('no').disabled=true;
  setPhase('question');st=time;decision.hidden=false;document.title='Ты уверен?';
  if(slow)rail.style.visibility='hidden';
  if(!slow){
@@ -453,7 +481,7 @@ function run(now){
  gaze(time-st,-1);scribble(time-9.15);if(time>=10.568)ask();
  }else if(phase==='question'){
  const t=time-10.568;scribble(time-9.15);gaze(t+1,t);marks(t,Math.max(1-ease(t,0,.24),1-ease(Math.abs(t-1.94),0,.085)));
- if(t>1.91&&yes.disabled){rail.style.visibility='';yes.disabled=false;yes.tabIndex=0}
+ if(t>1.91&&yes.disabled){rail.style.visibility='';by('no').disabled=yes.disabled=false;yes.tabIndex=0}
 
  }else return;
  raf=requestAnimationFrame(run)
@@ -508,7 +536,7 @@ $('#gate').onsubmit=e=>{
  begin();
 };
 document.addEventListener('keydown',e=>{
- if(box.open||by('exhibit').open)return;
+ if(phase==='preflight'||displayNotice.open||box.open||by('exhibit').open)return;
  if(phase==='entry'){
  if(e.key==='Escape'){menu.hidden=true;return}
  if(e.key==='Enter'&&e.target===document.body){e.preventDefault();if(login.hidden)openWin(login);else $('#gate').requestSubmit()}
@@ -518,6 +546,7 @@ document.addEventListener('keydown',e=>{
   if(phase==='reel'){closeReel()}
   else if(phase==='workspace'){menu.hidden=true}
   else if(phase==='file')closeReader();
+  else if(phase==='answer'&&!by('denied').hidden)leave();
   else if(['refusal','opening','answer'].includes(phase))showWorkspace(true);
   else leave();
  }

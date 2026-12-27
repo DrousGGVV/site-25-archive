@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FOS — Личное дело</title>
+<link rel="stylesheet" href="screen.css?v=13">
+<link rel="stylesheet" href="reader.css?v=11">
+<style>
+body[data-phase=file] #case{inset:0;box-shadow:none;padding:0}
+#readerTitle{display:none}
+body[data-phase=file]{background:var(--win)}
+#readerBar{margin-top:0}
+</style></head>
+<body data-phase="file">
+<div hidden><button id="toDesk"></button><span id="statusName"></span><button id="resumeFile">Дело</button></div>
+<script src="panel.js?v=14"></script>
+</body></html>

@@ -1,13 +1,13 @@
 'use strict';
 const blackFile=by('blackfile'),reel=by('reel'),words=by('wordFrame');
-const tracks=[by('platform'),by('crossing'),by('void')];
+const tracks=[by('platform'),by('crossing'),by('void'),by('thermal'),by('rollcall')];
 // Seconds, background, composition and copy. Only the cassette controls make sound.
 const cuts=[
  [0,'station','opening','Основополагающий<br>принцип Фонда:'],
  [2.65,'station','command left','Обезопасить.'],
  [4.08,'blue','command right','Удержать.'],
  [5.50,'etch','command middle','Сохранить.'],
- [7.03,'platform','present','Это работает до сих пор.'],
+ [7.03,'clouds','present','Это работает до сих пор.'],
  [9.44,'blue','whose','Знаете ли вы,<b>КТО</b>спасал ваши жизни?'],
  [12.95,'platform','guard','Стоя на страже порядка.'],
  [15.17,'abyss','drown','В пучине.'],
@@ -18,17 +18,24 @@ const cuts=[
  [25.32,'dark','staff patrol','Оперативники.'],
  [26.98,'blue','alive','Они живы.'],
  [28.85,'empty','brief','Пока что.'],
- [30.74,'phantom','verdict','Вы не переживёте<br>этот просмотр.'],
- [33.70,'redacted','missing','Ваш выбор сделан,<span class="censor" aria-label="Имя удалено"></span>'],
- [36.45,'empty','so','Так что:'],
- [37.94,'witness','inferno','Посмотрите им в глаза<br><strong>перед тем как<br>попасть в ад</strong>'],
- [43.02,'empty','blank','']
+ [30.57,'thermal','incident',''],
+ [31.79,'empty','losses','<span>ПОГИБЛИ ПРИ ИСПОЛНЕНИИ</span><span class="lossRow" aria-label="Имя удалено"></span>'],
+ [34.18,'rollcall','rollcall','На поверке их номера<br>ещё называли.'],
+ [37.36,'phantom','verdict','Вы не переживёте<br>этот просмотр.'],
+ [40.32,'redacted','missing','Ваш выбор сделан,<span class="censor" aria-label="Имя удалено"></span>'],
+ [43.07,'empty','so','Так что:'],
+ [44.56,'witness','inferno','Посмотрите им в глаза<br><strong>перед тем как<br>попасть в ад</strong>'],
+ [49.64,'empty','blank','']
 ];
-const ending=43.86;
+const ending=50.48;
+by('seekTape').max=Math.floor(ending*10)*10;
 let rolling=false,elapsed=0,previous=0,cut=-1,cinemaId=0,deckTimer=0,prepared=false;
 function warmReel(){
- if(prepared)return;prepared=true;
- for(const v of tracks){v.preload='auto';if(v.readyState<2)v.load()}
+ for(const v of tracks){
+  if(prepared&&!v.error)continue;
+  v.preload='auto';if(v.readyState<2||v.error)v.load()
+ }
+ prepared=true;
 }
 function transport(){
  const stopped=!rolling||draggingTape||document.hidden||slow;
@@ -40,7 +47,7 @@ function transport(){
 }
 function liveTrack(i){
  const bg=cuts[Math.max(0,cut)][1];
- return [['station','platform','phantom','witness'],['blue','negative','dark','witness'],['etch','abyss','phantom','redacted','witness']][i].includes(bg)
+ return [['station','platform','phantom','witness'],['blue','negative','dark','witness'],['etch','abyss','phantom','redacted','witness'],['thermal'],['rollcall']][i].includes(bg)
 }
 function sceneFrame(force=false){
  const index=cuts.reduce((n,item,i)=>elapsed>=item[0]?i:n,0);
@@ -48,10 +55,10 @@ function sceneFrame(force=false){
  if(index!==cut||force){
   cut=index;reel.dataset.bg=bg;words.className=style;
   words.innerHTML=copy;
-  const shots=[(elapsed+.31)%14.84,Math.max(0,elapsed-4.08)%30.36,(elapsed*.94)%1.4];
+  const shots=[(elapsed+.31)%14.84,Math.max(0,elapsed-4.08)%30.36,(elapsed*.94)%1.4,elapsed-start,elapsed-start];
   tracks.forEach((v,i)=>{
    if(!liveTrack(i))return;
-   if(v.readyState>0&&(v.paused||force)&&Math.abs(v.currentTime-shots[i])>.23){
+   if(v.readyState>0&&(v.paused||force)&&Math.abs(v.currentTime-shots[i])>(i>=3 ? .025 : .23)){
     try{v.currentTime=shots[i]}catch{}
    }
   });
@@ -61,13 +68,13 @@ function sceneFrame(force=false){
   }
  }
  const age=elapsed-start;
- reel.classList.toggle('lastLine',index===18&&age>1.3);
- reel.classList.toggle('wipe',!slow&&(age<.115||index===16&&age>2.42));
+ reel.classList.toggle('lastLine',style==='inferno'&&age>1.3);
+ reel.classList.toggle('wipe',!slow&&(age<.115||style==='missing'&&age>2.42));
  by('strip').firstElementChild.style.transform='scaleX('+(elapsed/ending)+')';
  const second='00:'+String(Math.floor(elapsed)).padStart(2,'0');
- if(by('elapsed').textContent!==second){
-  by('elapsed').textContent=second;by('vcrclock').textContent='0:'+second;
- }
+ if(by('elapsed').textContent!==second)by('elapsed').textContent=second;
+ const clock=bg==='thermal'&&!slow?['0:00:30','0:00:00','0:00:29','-:--:--'][Math.floor(age*6)%4]:'0:'+second;
+ if(by('vcrclock').textContent!==clock)by('vcrclock').textContent=clock;
  if(!slow&&rolling&&reel.classList.contains('controls'))fx.draw(by('vcrVU'));
  if(!draggingTape)by('seekTape').value=Math.floor(elapsed*100);
  by('seekTape').setAttribute('aria-valuetext',second)

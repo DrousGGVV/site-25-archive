@@ -16,6 +16,7 @@ function playScene(duration,draw,finish){
  step(prior);
 }
 function cancelScene(){
+ if(!by('denied').hidden){by('stranger').pause();by('denied').hidden=true}
  cancelAnimationFrame(sequence);cancelAnimationFrame(watchId);watchId=sequence=0;
  rupture.hidden=warning.hidden=answer.hidden=true;
  workspace.inert=bar.inert=false;
@@ -64,8 +65,22 @@ function tearPicture(t,mode){
  breakPen.globalAlpha=1;
  breakPen.fillStyle='#0005';for(let i=0;i<h;i+=3)breakPen.fillRect(0,i,w,1);
 }
+by('no').onclick=()=>{
+ if(phase!=='question'||yes.disabled||hold)return;
+ cancelAnimationFrame(raf);yes.disabled=by('no').disabled=true;
+ setPhase('answer');cam.pause();eye.pause();fx.cue();
+ decision.hidden=feed.hidden=look.hidden=answer.hidden=true;
+ chalk.clearRect(0,0,ink.width,ink.height);tc.clearRect(0,0,tape.width,tape.height);
+ const panel=by('denied'),person=by('stranger'),caption=panel.querySelector('strong');
+ person.currentTime=0;panel.hidden=false;panel.classList.remove('cut');
+ if(!slow)person.play().catch(()=>{});
+ document.title=caption.textContent='...';
+ playScene(3.21,t=>{
+  if(t>1.56&&caption.textContent==='...'){document.title=caption.textContent='Пошёл вон';panel.classList.add('cut')}
+ },leave);
+};
 function respond(){
- setPhase('answer');cam.pause();eye.pause();fx.cue('latch');
+ setPhase('answer');cam.pause();eye.pause();fx.cue();
  document.title='…';decision.hidden=feed.hidden=look.hidden=true;
  chalk.clearRect(0,0,ink.width,ink.height);tc.clearRect(0,0,tape.width,tape.height);
  answer.hidden=false;

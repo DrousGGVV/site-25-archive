@@ -47,7 +47,7 @@ function cancelScan(status){
 function scanPhoto(section,status,duration){
  cancelScan(status);
  const frame=section.querySelector('.raster');
- if(!frame||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ if(!frame||document.body.classList.contains('quietDisplay')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const img=frame.querySelector('img'),meter=status.querySelector('i'),label=status.querySelector('span');
  const job={frame,timer:0};scanJobs.set(status,job);
  function paint(value){

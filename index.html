@@ -3,9 +3,40 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000"><title>Site 25 — Архив Фонда SCP</title><meta name="description" content="Site 25. Архив личных дел сотрудников Фонда SCP. Терминал FOS."><meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgdmVyc2lvbj0iMS4xIiB2aWV3Qm94PSIwIDAgMTM1IDEzNSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayI+CiA8Y2lyY2xlIGN4PSI2Ny43IiBjeT0iNzEuNSIgcj0iMzMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSI2Ii8+CiA8cGF0aCBkPSJtNTEuOSAxMS45aDMxLjdsMy4wNyAxMS40Ljk0NC4zOTFjMTkuNCA4LjAzIDMyIDI2LjkgMzIgNDcuOSAwIDIuMjYtLjE0OSA0LjUzLS40NDUgNi43N2wtLjEzMyAxLjAxIDguMzcgOC4zNy0xNS44IDI3LjQtMTEuNC0zLjA2LS44MDkuNjIzYy05LjA2IDYuOTUtMjAuMiAxMC43LTMxLjYgMTAuNy0xMS40IDZlLTUtMjIuNS0zLjc3LTMxLjYtMTAuN2wtLjgxLS42MjMtMTEuNCAzLjA2LTE1LjgtMjcuNCA4LjM3LTguMzctLjEzMy0xLjAxYy0uMjk2LTIuMjUtLjQ0NS00LjUxLS40NDUtNi43Ny4wMDAxNDEtMjEgMTIuNi0zOS45IDMyLTQ3LjlsLjk0NC0uMzkxeiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjQiLz4KIDxwYXRoIGlkPSJiIiBkPSJtNjQuNyAzMC42djI0aC01LjA4bDguMDggMTQgOC4wOC0xNGgtNS4wOGwtLjAwMDI2NS0yNGgtNS45OSIvPgogPHVzZSBpZD0iYSIgdHJhbnNmb3JtPSJyb3RhdGUoMTIwIDY3LjcgNzEuNSkiIHhsaW5rOmhyZWY9IiNiIi8+CiA8dXNlIHRyYW5zZm9ybT0icm90YXRlKDEyMCA2Ny43IDcxLjUpIiB4bGluazpocmVmPSIjYSIvPgo8L3N2Zz4K">
-<link rel="preload" href="media/boot.wav?v=11" as="fetch" crossorigin><link rel="stylesheet" href="screen.css?v=13"><link rel="preload" href="media/Camera.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="reader.css?v=11"><link rel="stylesheet" href="black.css?v=11"></head>
-<body data-phase="entry">
+<link rel="preload" href="media/boot.wav?v=11" as="fetch" crossorigin><link rel="stylesheet" href="screen.css?v=13"><link rel="preload" href="media/Camera.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="reader.css?v=11"><link rel="stylesheet" href="black.css?v=14"><link rel="stylesheet" href="personnel.css?v=14"></head>
+<body data-phase="preflight">
+<dialog id="displayNotice" aria-labelledby="noticeHeading" aria-describedby="noticeDescription">
+ <section>
+  <header><img src="media/emblem.svg" width="19" height="19" alt="">Фонд SCP&nbsp; — &nbsp;FOS 13.6</header>
+  <div class="noticeBody">
+   <svg width="48" height="45" viewBox="0 0 32 30" shape-rendering="crispEdges" aria-hidden="true">
+    <path fill="#767367" d="M17 3h2l13 24v3H3v-3z"/>
+    <path fill="#181710" d="M14 1h4l13 24v3H1v-3z"/>
+    <path fill="#ffce2a" d="M15 2h2l13 24v1H2v-1z"/>
+    <path fill="#fff496" d="M15 2h2L4 26H2z"/>
+    <path fill="#16150d" d="M14 9h4v5l-1 5h-2l-1-5zm0 12h4v3h-4z"/>
+   </svg>
+   <div><h1 id="noticeHeading">Вспышки и мерцание</h1>
+    <p id="noticeDescription">Во вступлении и на видеозаписях есть яркие вспышки и резкие смены кадров. При фоточувствительной эпилепсии они могут вызвать приступ.</p>
+    <label><input id="lessMotion" type="checkbox">Снизить мерцание</label>
+   </div>
+  </div>
+  <footer><button type="button" id="noticeSkip">Сразу на рабочий стол</button><button type="button" id="noticeContinue" autofocus>Продолжить</button></footer>
+ </section>
+</dialog>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="staffIcon" viewBox="0 0 32 32"><g shape-rendering="crispEdges">
+<path fill="#191919" d="M1 5h11l3 3h15v20H1z"/><path fill="#ffe38b" d="M2 6h10l3 3h14v18H2z"/>
+<path fill="#af7423" d="M3 9h11v1H3zM2 13h27v14H2z"/><path fill="#111" d="M6 3h22v17H6z"/>
+<path fill="#fff" d="M7 4h20v15H7z"/><path fill="#16386e" d="M7 4h20v3H7zM10 9h4v4h-4zm-2 5h8v3H8z"/>
+<path fill="#515151" d="M17 9h8v1h-8zm0 3h7v1h-7zm0 3h8v1h-8z"/>
+<path fill="#171717" d="M4 17h28l-3 11H1z"/><path fill="#ffefac" d="M5 18h26l-3 9H2z"/><path fill="#efb74c" d="M6 19h24l-3 7H4z"/><path fill="#8c551b" d="M4 26h24v1H4z"/>
+<path fill="#151515" d="M17 18h8v3h-8zm0-6h5v5h-5zm5 5h7v2h2v11H20V19h2zM15 29v-8h2v-3h4v11z"/>
+<path fill="#eca568" d="M17 13h4v3h-4zm7 2h4v4h-4z"/><path fill="#215886" d="M18 18h4v2h-1v6h-5v-5h2z"/><path fill="#25867d" d="M23 20h6v2h1v7h-9v-7h2z"/><path fill="#79cec1" d="M23 20h5v1h-5zm-2 2h2v5h-2z"/>
+</g></symbol>
+<symbol id="sbBadge" viewBox="0 0 16 16"><path fill="#141b26" d="M1 2l7-2 7 2v7l-2 3-5 4-5-4-2-3z"/><path fill="#cea546" d="M2 3l6-2 6 2v6l-2 3-4 3-4-3-2-3z"/><path fill="#17487d" d="M3 4l5-2 5 2v5l-5 5-5-5z"/><path fill="#ffebae" d="M8 4l1 2h3L10 8l1 3-3-2-3 2 1-3-2-2h3z"/></symbol>
+<symbol id="labBadge" viewBox="0 0 16 16"><path fill="#171717" d="M5 0h6v2h-1v4l5 7v2H1v-2l5-7V2H5z"/><path fill="#ceeef1" d="M7 2h2v5l5 7H2l5-7z"/><path fill="#08765a" d="M5 10h6l3 4H2z"/><path fill="#86f1c0" d="M8 8h2v2H8zm-3 4h2v1H5z"/></symbol>
+<symbol id="neuroBadge" viewBox="0 0 16 16"><path fill="#282527" d="M2 2h12v12H2zM0 4h16v1H0zm0 3h16v1H0zm0 3h16v1H0zM4 0h1v16H4zm3 0h1v16H7zm3 0h1v16h-1z"/><path fill="#758697" d="M3 3h10v10H3z"/><path fill="#19343e" d="M4 4h8v8H4z"/><path fill="#edae56" d="M5 5h3v3H5z"/></symbol>
 <symbol id="dos" viewBox="0 0 18 18"><g shape-rendering="crispEdges"><path fill="#fff" d="M0 2h18v14H0z"/><path d="M1 3h16v12H1z"/><path fill="#102676" d="M1 3h16v2H1z"/><path fill="#fff" d="M3 7h3v1H3v3h3v1H3zM2 8h1v3H2zM7 8h1v1H7zM7 10h1v1H7zM9 7h1v2H9zM10 9h1v2h-1zM11 11h1v2h-1zM13 12h3v1h-3z"/></g></symbol>
 <symbol id="key" viewBox="0 0 18 18"><g stroke="#312800" stroke-width="1" stroke-linejoin="round"><path fill="#b9bbbc" d="M9 6L1 14v2h4v-2h1v-1h2l5-5Z"/><path fill="#ffce25" fill-rule="evenodd" d="M12 1h3l2 2v4l-3 3h-3v2H9v2H7v2H5v1H2v-3l7-7V4zm1 2-1 1v2l2 1 1-1V4Z"/></g><path stroke="#fff9af" d="m3 14 7-7V4l3-2"/></symbol>
 <symbol id="doc" viewBox="0 0 18 18"><path stroke="#161616" fill="#fff" d="M3 1h8l4 4v12H3Z"/><path fill="none" stroke="#26264f" d="M11 1v4h4M5 8h8M5 10h8M5 12h8M5 14h6"/></symbol>
@@ -44,8 +75,10 @@ sb-04&gt; login archive
 </form>
 </section>
 </main>
+<button id="skipIntro" type="button" title="Пропустить вступление и открыть рабочий стол">Пропустить <svg width="13" height="10" viewBox="0 0 13 10" aria-hidden="true"><path fill="currentColor" d="M0 0l6 5-6 5zm6 0 6 5-6 5zm5 0h2v10h-2z"/></svg></button>
 <main id="workspace" hidden aria-label="Рабочий стол">
 <canvas id="observer" width="760" height="390" aria-hidden="true"></canvas>
+<button id="staffIconButton" class="personFile" type="button" aria-label="Управление персоналом"><svg width="42" height="42" aria-hidden="true"><use href="#staffIcon"/></svg><span>Управление<br>персоналом</span></button>
 <button id="lastSession" class="personFile" hidden>
 <svg width="40" height="40" viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
 <path fill="#101010" d="M5 1h16l7 7v21H5z"/><path fill="#aaa" d="M6 2h15l6 6v20H6z"/><path fill="white" d="M6 2h14v7h6v18H6z"/><path fill="#555" d="M9 6h8v1H9zm0 3h7v1H9zm0 3h14v1H9zm0 3h9v1H9z"/>
@@ -89,6 +122,26 @@ sb-04&gt; login archive
 <path fill="#101010" d="M14 18h17v13H14z"/><path fill="#fff" d="M15 19h15v11H15z"/><path fill="#0c3590" d="M16 20h13v9H16z"/>
 <path fill="#fff" d="M18 21h9v1h-9zM18 23h6v1h-6zM18 25h8v1h-8zM18 27h5v1h-5z"/></svg>
 <span>Розницкий Ю.<br>Личное дело</span></button>
+<section id="personnel" class="win fosWindow" aria-label="Управление персоналом" hidden>
+ <header class="title"><svg class="ico"><use href="#staffIcon"/></svg><strong>Управление персоналом</strong>
+ <button class="bmin" title="Свернуть" aria-label="Свернуть"></button><button class="bmax" title="Развернуть" aria-label="Развернуть"></button><button class="close" title="Закрыть" aria-label="Закрыть"></button></header>
+ <div class="staffTools">
+  <label for="staffFind">Найти</label><div class="findBox"><input id="staffFind" type="search" autocomplete="off" placeholder="Фамилия, позывной или номер" spellcheck="false"><svg viewBox="0 0 18 18" class="ico" aria-hidden="true"><path stroke="#181818" stroke-width="4" d="m10 10 6 6"/><path stroke="#a16b3f" stroke-width="2" d="m11 11 5 5"/><circle cx="7" cy="7" r="5.5" stroke="black" fill="#daf3fc"/><circle cx="7" cy="7" r="4.3" stroke="#718591" fill="none"/></svg></div>
+  <label for="staffFilter">Отдел</label><select id="staffFilter" aria-label="Отдел"><option value="">Все подразделения</option></select>
+ </div>
+ <div class="staffBody">
+ <div class="staffScroll">
+  <table aria-label="Список сотрудников"><thead><tr>
+  <th scope="col"><button data-sort="name">Сотрудник</button></th><th scope="col"><button data-sort="dept">Подразделение</button></th>
+  <th scope="col"><button data-sort="rank">Звание</button></th><th scope="col"><button data-sort="access">Допуск</button></th>
+  </tr></thead><tbody id="staffRows"></tbody></table>
+  <div id="noStaff" hidden>Сотрудники не найдены.<br><button id="resetFind">Сбросить фильтры</button></div>
+ </div>
+ <aside id="staffDetail"><div id="staffPicture"></div><div class="staffMeta"><strong id="staffName"></strong><span id="staffPosition"></span><span id="staffSite"></span></div>
+ <button id="openStaff"><svg class="ico"><use href="#doc"/></svg>Открыть дело</button></aside>
+ </div>
+ <div class="staffStatus"><span id="staffCount" role="status"></span><span id="staffSelection"></span><i></i></div>
+</section>
 </main>
 <footer id="bar">
 <button id="start" aria-expanded="false" aria-controls="menu"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgdmVyc2lvbj0iMS4xIiB2aWV3Qm94PSIwIDAgMTM1IDEzNSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayI+CiA8Y2lyY2xlIGN4PSI2Ny43IiBjeT0iNzEuNSIgcj0iMzMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSI2Ii8+CiA8cGF0aCBkPSJtNTEuOSAxMS45aDMxLjdsMy4wNyAxMS40Ljk0NC4zOTFjMTkuNCA4LjAzIDMyIDI2LjkgMzIgNDcuOSAwIDIuMjYtLjE0OSA0LjUzLS40NDUgNi43N2wtLjEzMyAxLjAxIDguMzcgOC4zNy0xNS44IDI3LjQtMTEuNC0zLjA2LS44MDkuNjIzYy05LjA2IDYuOTUtMjAuMiAxMC43LTMxLjYgMTAuNy0xMS40IDZlLTUtMjIuNS0zLjc3LTMxLjYtMTAuN2wtLjgxLS42MjMtMTEuNCAzLjA2LTE1LjgtMjcuNCA4LjM3LTguMzctLjEzMy0xLjAxYy0uMjk2LTIuMjUtLjQ0NS00LjUxLS40NDUtNi43Ny4wMDAxNDEtMjEgMTIuNi0zOS45IDMyLTQ3LjlsLjk0NC0uMzkxeiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjQiLz4KIDxwYXRoIGlkPSJiIiBkPSJtNjQuNyAzMC42djI0aC01LjA4bDguMDggMTQgOC4wOC0xNGgtNS4wOGwtLjAwMDI2NS0yNGgtNS45OSIvPgogPHVzZSBpZD0iYSIgdHJhbnNmb3JtPSJyb3RhdGUoMTIwIDY3LjcgNzEuNSkiIHhsaW5rOmhyZWY9IiNiIi8+CiA8dXNlIHRyYW5zZm9ybT0icm90YXRlKDEyMCA2Ny43IDcxLjUpIiB4bGluazpocmVmPSIjYSIvPgo8L3N2Zz4K" alt="">Пуск</button><div class="sep" aria-hidden="true"></div>
@@ -97,6 +150,7 @@ sb-04&gt; login archive
 <button hidden id="resumeFile"><svg class="ico" aria-hidden="true"><use href="#doc"/></svg>415348</button><button id="logoff" hidden><svg class="ico"><use href="#quitIcon"/></svg>Выйти</button><div id="tray"><span id="driveLED" title="Дисковый накопитель" aria-hidden="true"><i></i></span><span id="ru">RU</span><button id="expand" title="Во весь экран" aria-label="Во весь экран"><svg viewBox="0 0 16 16" stroke="black" stroke-width="2" fill="none"><path d="M1 6V1H6M10 1h5v5M15 10v5h-5M6 15H1v-5"/></svg></button><time id="clock"></time></div>
 </footer>
 <div id="menu" hidden><aside>FOS &nbsp;13.6</aside><div>
+<button id="staffStart"><svg class="ico"><use href="#staffIcon"/></svg>Управление персоналом</button>
 <button id="fromMenu" data-case="shumov"><svg class="ico"><use href="#doc"/></svg>Шумов Ф.</button>
 <button id="sanchezMenu" data-case="sanchez"><svg class="ico"><use href="#doc"/></svg>Санчез В.</button><button id="castorMenu" data-case="castor"><svg class="ico"><use href="#doc"/></svg>Кастор А.</button>
 <button id="roznitskyMenu" data-case="roznitsky"><svg class="ico"><use href="#doc"/></svg>Розницкий Ю.</button><button data-open="login"><svg class="ico"><use href="#key"/></svg>Вход в систему</button>
@@ -118,8 +172,10 @@ sb-04&gt; login archive
 <canvas id="scrawl" aria-hidden="true"></canvas>
 <div id="decision" hidden>
 <h1 id="question" data-ghost="Ты уверен?">Ты уверен?</h1>
-<div id="rail"><div class="track" aria-hidden="true"><div id="progress"></div><i></i><b></b></div><button id="yes" title="Нажать или сдвинуть вправо" type="button" aria-describedby="question" disabled><span id="response">Да</span><i aria-hidden="true"></i></button></div>
+<div id="choices"><div id="rail"><div class="track" aria-hidden="true"><div id="progress"></div><i></i><b></b></div><button id="yes" title="Нажать или сдвинуть вправо" type="button" aria-describedby="question" disabled><span id="response">Да</span><i aria-hidden="true"></i></button></div>
+<button id="no" type="button" aria-describedby="question" disabled>Нет</button></div>
 </div></div>
+<div id="denied" hidden><video id="stranger" muted playsinline preload="auto" poster="media/rollcall.jpg" src="media/rollcall.mp4"></video><strong aria-live="polite"></strong></div>
 <div id="answer" hidden aria-live="polite">
 <div id="dots"><img src="media/ellipsis.gif" alt="…"></div>
 <div id="laugh" hidden><img src="media/laugh.jpg" alt=""><span>Ха-ха-ха.</span></div>
@@ -142,6 +198,9 @@ sb-04&gt; login archive
  <video id="platform" loop muted playsinline preload="none" poster="media/platform.jpg" src="media/platform.mp4"></video>
  <video id="crossing" loop muted playsinline preload="none" poster="media/crossing.jpg" src="media/crossing.mp4"></video>
  <video id="void" loop muted playsinline preload="none" poster="media/void.jpg" src="media/void.mp4"></video>
+ <video id="thermal" muted playsinline preload="none" poster="media/thermal.jpg" src="media/thermal.mp4"></video>
+ <video id="rollcall" muted playsinline preload="none" poster="media/road.jpg" src="media/road.mp4"></video>
+ <img id="clouds" loading="lazy" src="media/clouds.gif" alt="">
  <div id="mirror"></div><div id="irises"><img src="media/eyes.gif" alt=""></div>
  </div>
  <div class="shade"></div>
@@ -339,4 +398,4 @@ sb-04&gt; login archive
 <p>Один из инженеров просил его не спрашивать у прототипов, как прошли выходные.</p></div>
 </div></template>
 
-<script src="hub.js?v=12"></script><script src="session.js?v=13"></script><script src="reader.js?v=11"></script><script src="black.js?v=12"></script></body></html>
+<script src="hub.js?v=14"></script><script src="session.js?v=14"></script><script src="reader.js?v=14"></script><script src="black.js?v=14"></script><script src="personnel.js?v=14"></script></body></html>
