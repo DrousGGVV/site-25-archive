@@ -292,9 +292,9 @@ const fx=(()=>{
    if(s!==serial||!ac)return;
    zero=ac.currentTime+.025;audioClock=ac.state==='running';
    if(!audioClock)ac.resume().then(()=>{if(s===serial&&time<.4)audioClock=true}).catch(()=>{});
-   play('boot',zero);play('relay',zero+10.568,1,2.77);
+   play('boot',zero);play('relay',zero+12.968,1,2.77);
    const v=play('crt',zero,.89,.44);
-   if(v){v.setValueAtTime(.9,zero+4);v.linearRampToValueAtTime(1.38,zero+5.88);v.setValueAtTime(.8,zero+8.38);v.linearRampToValueAtTime(0,zero+8.56);v.setValueAtTime(0,zero+9.24);v.linearRampToValueAtTime(.42,zero+9.55)}
+   if(v){v.setValueAtTime(.9,zero+4);v.linearRampToValueAtTime(1.38,zero+5.88);v.setValueAtTime(.8,zero+10.78);v.linearRampToValueAtTime(0,zero+10.96);v.setValueAtTime(0,zero+11.64);v.linearRampToValueAtTime(.42,zero+11.95)}
   })
  }
  function cue(name){unlock();kill();if(name)play(name);if(ac)play('crt',ac.currentTime+({read:.76,refuse:3.76}[name]||0),name==='read'?.30:.20,.44)}
@@ -343,13 +343,13 @@ function camera(){
  document.body.append(output);desk.hidden=bar.hidden=wall.hidden=true;
  clearEntry();film.hidden=false;look.hidden=true;decision.hidden=true;yes.disabled=true;answer.hidden=true;
  doc.hidden=true;feed.hidden=false;if(cam.paused&&!slow)cam.play().catch(()=>{});
- setPhase('camera');drawn=-1;cameraFrame(0);
+ setPhase('camera');startGrid();drawn=-1;cameraFrame(0);
 }
 function cameraFrame(t){
  const frames=Math.floor((t+.87)*24);
  const s=(42+Math.floor(frames/24))%86400,zz=v=>String(v).padStart(2,'0');
  stamp.textContent=[(3+Math.floor((17+Math.floor(s/60))/60))%24,(17+Math.floor(s/60))%60,s%60,frames%24].map(zz).join(':');
- if(!slow&&phase==='camera')marks(t,.04)
+ if(phase==='camera'){drawGrid(t);if(!slow)marks(t,.04)}
 }
 function reveal(){
  look.hidden=false;eye.currentTime=0;
@@ -390,31 +390,6 @@ function gaze(t,q){
  look.style.transform='translate(-50%,calc(-50% - '+(raise*lift)+'px)) scale('+zoom+')';
  look.style.opacity=(t<.04?.22:1)*(1-.11*lift);
 }
-// Stroke order for each capital. Every take uses a different pen angle and spacing.
-const pen={
- Ё:[[8,0,3,-.2,0,.3,.2,5,.3,9.7,4,10,8.7,9.5],[.4,5.2,7.3,4.6],[2,-3,2.1,-2.3],[6,-3.1,6.1,-2.4]],
- Ш:[[.1,.2,.3,5,.4,10,4.6,9.7,8.6,9.2,8.7,4,8.5,-.4],[4.2,.3,4.2,5.1,4.5,9.6]],
- Ы:[[0,0,.2,9.8,4,10,5.9,8.5,5.8,6.2,4,5.1,0,5.2],[8.6,.1,8.6,5.3,9,10.2]],
- О:[[4,0,1.3,1,.1,4,0,6.6,1.3,9.3,4,10,7,9,8.5,6.3,8.1,3,6,.5,3,-.4]],
- Н:[[0,-.2,.3,5,0,10.4],[-.3,5,7.7,4.2],[8,0,7.5,5,8,10]],
- И:[[0,.1,.2,6,.3,10,4,5.3,7.9,0,8.1,5,8,10]],
- Й:[[0,0,.2,5.2,.5,10,3.8,5.5,7.8,0,7.9,6,8.2,10],[1.5,-3,3.4,-1.7,5,-1.8,7,-3.3]],
- У:[[0,.2,2.4,3.5,4.7,6],[8,-.4,4.6,6,.3,10.6]],
- М:[[-.2,10.2,.9,0,4.3,6,8.2,-.4,9,6,9.8,10.3]],
- Р:[[.4,10,0,.6,3,-.3,6,.1,7.8,1.5,7.7,3.7,5.6,5.3,0,6]],
- Т:[[-.7,.3,4,-.1,9,0],[4.4,.1,4,5.5,4.6,10.4]],
- Е:[[8,0,3,-.2,0,.3,.2,5,.3,9.7,4,10,8.7,9.5],[.4,5.2,7.3,4.6]],
- Д:[[-.6,12.1,-.4,10,9,9.7,9.4,12.3],[.4,9.7,2,6,2.7,.5,7,0,8.1,9.7]],
- Л:[[-.6,10.2,1.5,8.7,3.4,.6,7,0,7.7,4,8.5,10.2]],
- А:[[-.4,10.4,1.8,4,4,-.6,6.3,4.8,8.8,10.4],[.3,6.3,7.8,5.7]],
- Э:[[0,1.3,2.5,0,5.4,.3,7.7,2.6,8,6,6.4,9.2,3,10,0,9],[7.8,4.7,1.9,5.2]],
- Г:[[.2,10,.1,.5,4,-.2,8,0]],
- П:[[.3,10,0,.5,3.3,.1,7.7,0,8,5,7.9,10.3]],
- С:[[8,1.2,6,.1,3.5,0,1,1.8,0,4.5,.4,7.8,2.5,9.5,5.4,10,8.6,8.7]],
- Ь:[[0,-.3,.3,9.6,4,10,7.5,9.2,8,6.8,6.8,5.4,4.3,4.7,0,5.1]],
- Б:[[7.8,.1,.4,.4,0,5.8,.3,9.8,4.4,10,7,9.2,8.2,7.1,6.9,5.1,4,4.6,0,5.3]],
- В:[[.3,10,0,.5,4,-.1,7,.6,7.7,2.4,6,4.3,1.4,5,5,5.2,8,6.4,8.6,8.5,6.2,10,0,10]]
-};
 const warnings=['ТЫ УМРЁШЬ','НЕ ДЕЛАЙ ЭТОГО','ПЕРЕСТАНЬ','БУДЕТ БОЛЬНО','ОСТАНОВИСЬ'];
 const ink=by('scrawl'),chalk=ink.getContext('2d');
 let lastInk=-1;
@@ -430,30 +405,18 @@ function scribble(t){
  ctx.strokeStyle='#fff';ctx.lineCap='round';ctx.lineJoin='round';ctx.shadowColor='transparent';
  function write(index,x,y,width,tilt,age,duration,seed,alpha=1){
   if(age<0||age>=duration)return;
-  const phrase=warnings[index],unit=Math.min(W*width/(10.2*phrase.length),H*.0076);
-  const a=age/duration,amount=clamp(Math.min(a/.215,(1-a)/.17))*phrase.length;
+  const phrase=warnings[index],amount=clamp(Math.min(age/duration/.215,(1-age/duration)/.17));
   let v=seed*2342677+1;function rnd(){v=(Math.imul(v,1664525)+1013904223)>>>0;return v/4294967296-.5}
-  ctx.save();ctx.translate(W*x,H*y);ctx.rotate(tilt);ctx.scale(unit,unit);ctx.translate(-5.1*phrase.length,-5);
+  ctx.save();ctx.translate(W*x,H*y);ctx.rotate(tilt);ctx.font='90px Ink18, sans-serif';
+  const total=ctx.measureText(phrase).width,scale=Math.min(W*width/total,H*.00105);
+  ctx.scale(scale,scale);ctx.translate(-total/2,0);
+  ctx.beginPath();ctx.rect(-10,-75,(total+22)*amount,152);ctx.clip();
+  ctx.globalAlpha=alpha;ctx.textBaseline='middle';ctx.fillStyle='#eeeeda';
   for(let i=0;i<phrase.length;i++){
-   const char=phrase[i],flicker=Math.sin(frame*4.11+i*13.4);
-   const paths=pen[char];if(!paths)continue;
-   ctx.save();ctx.translate(10.2*i+rnd()*.98,1.8*rnd()+.42*flicker);
-   ctx.transform(.966+rnd()*.175,rnd()*.22,rnd()*.21-.05,1+rnd()*.28,0,0);
-   const w=1.36+rnd()*.61;
-   for(const path of paths){
-    for(let n=0;n<2;n++){
-     ctx.shadowBlur=0;
-     ctx.lineWidth=n?.47:w;ctx.globalAlpha=(n?.58:1)*alpha;
-     ctx.beginPath();
-     for(let k=0;k<path.length;k+=2){
-      const shake=Math.sin(i*9.7+frame*2+k)*.15;
-      const X=path[k]+rnd()*(n?1.62:.69)+shake,Y=path[k+1]+rnd()*(n?1.75:.73)+shake;
-      if(k===0)ctx.moveTo(X,Y);else if(k/path.length<=amount-i)ctx.lineTo(X,Y)
-     }
-     ctx.stroke()
-    }
-   }
-   ctx.restore()
+   const char=phrase[i];
+   ctx.save();ctx.translate(0,rnd()*10+Math.sin(i*12+frame)*1.25);
+   ctx.rotate(rnd()*.116);ctx.scale(.98+rnd()*.06,1+rnd()*.15);ctx.fillText(char,0,0);ctx.restore();
+   ctx.translate(ctx.measureText(char).width,0);
   }
   ctx.restore()
  }
@@ -491,11 +454,11 @@ function run(now){
  if(time>=5.96)camera();
  }else if(phase==='camera'){
  cameraFrame(time-5.96);
- if(time>=9.15)reveal();
+ if(time>=11.55)reveal();
  }else if(phase==='eyes'){
- gaze(time-st,-1);scribble(time-9.15);if(time>=10.568)ask();
+ gaze(time-st,-1);scribble(time-11.55);if(time>=12.968)ask();
  }else if(phase==='question'){
- const t=time-10.568;scribble(time-9.15);gaze(t+1,t);marks(t,Math.max(1-ease(t,0,.24),1-ease(Math.abs(t-1.94),0,.085)));
+ const t=time-12.968;scribble(time-11.55);gaze(t+1,t);marks(t,Math.max(1-ease(t,0,.24),1-ease(Math.abs(t-1.94),0,.085)));
  if(t>1.91&&yes.disabled){rail.style.visibility='';by('no').disabled=yes.disabled=false;yes.tabIndex=0}
 
  }else return;
@@ -512,11 +475,11 @@ function moveYes(n){
 function confirmFile(){
  if(phase!=='question'||yes.disabled)return;
  rail.classList.remove('sliding');rail.classList.add('done');moveYes(1);
- hold=null;yes.disabled=true;cancelAnimationFrame(raf);respond();
+ hold=null;cancelAnimationFrame(raf);commitChoice();
 }
 yes.onpointerdown=e=>{
  if(phase!=='question'||yes.disabled||e.button!==0||hold)return;
- yes.setPointerCapture(e.pointerId);
+ signalAnswer();yes.setPointerCapture(e.pointerId);
  hold={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
  rail.classList.add('sliding');
 };

@@ -2,22 +2,33 @@
 const blackFile=by('blackfile'),reel=by('reel'),words=by('wordFrame'),cassette=by('cassette');
 // All moving pictures share one silent tape. The on-screen counter follows the media clock.
 const cuts=[
- [0,'archive','motto','Обезопасить.'],
- [1.9,'archive','motto','Удержать.'],
- [3.8,'archive','motto','Сохранить.'],
- [6,'portrait','staffBefore','Личный состав　/　До инцидента'],
- [8,'portrait','stillAlive','Они живы.'],
- [10,'lab','location','КАМ. 03　 ЛАБОРАТОРИЯ'],
- [12.1,'lab','asideText','Пока что.'],
- [13.5,'patrol','location','СБ-04　 НАГРУДНАЯ КАМЕРА'],
- [18.5,'thermal','incident',''],
- [19.667,'fault','drop',''],
- [20.5,'burial','losses','Погибли при исполнении'],
- [25.75,'formation','roll','<div>ВЕЧЕРНЯЯ ПОВЕРКА</div><ol><li><i></i> Нет ответа</li><li><i></i> Нет ответа</li><li><i></i> Нет ответа</li></ol>'],
- [30.5,'black','outro','На поверке их номера<br>ещё называли.'],
- [32.68,'black','blank','']
+ [0,'archive','origin','Основополагающий<br>принцип Фонда:'],
+ [2.25,'archive','oath','Обезопасить.'],
+ [3.5,'archive','oath','Удержать.'],
+ [4.65,'archive','oath','Сохранить.'],
+ [5.95,'sky','skyline','Это работает до сих пор.'],
+ [8.6,'cross','who','Знаете ли вы,<b>КТО</b>спасал ваши жизни?'],
+ [11.9,'platform','platform','Стоя на страже порядка.'],
+ [14.1,'ink','deep','В пучине.'],
+ [15.6,'lab','afraid','В объятиях страха.'],
+ [17.8,'portrait','names','Люди с номерами вместо имён.'],
+ [20.45,'guard','names','Агенты СБ.'],
+ [21.9,'labcoat','names','Исследователи.'],
+ [23.4,'patrol','patrol','Оперативники.'],
+ [25,'patrol','living','Они живы.'],
+ [26.95,'patrol','soon','Пока что.'],
+ [28.4,'thermal','incident',''],
+ [29.56,'fault','drop',''],
+ [30,'burial','died','Погибли при исполнении<span class="erase" aria-label="Имена удалены"></span>'],
+ [33.8,'formation','missing','На поверке их номера<br>ещё называли.'],
+ [36.5,'phantom','spectre','Вы не переживёте<br>этот просмотр.'],
+ [39.5,'negative','erased','Ваш выбор сделан,<span class="erase" aria-label="Имя удалено"></span>'],
+ [42.25,'black','therefore','Так что:'],
+ [43.5,'witness','finalWords','ПОСМОТРИТЕ ИМ В ГЛАЗА'],
+ [45.2,'witness','finalWords','ПОСМОТРИТЕ ИМ В ГЛАЗА<br>ПЕРЕД ТЕМ КАК ПОПАСТЬ В АД'],
+ [48.2,'black','blank','']
 ];
-const ending=33;
+const ending=48.5;
 let rolling=false,elapsed=0,previous=0,cut=-1,cinemaId=0,deckTimer=0,prepared=false,slideMode=false;
 const tapeSource=cassette.getAttribute('src');
 let buffering=false,localTape;
@@ -56,8 +67,7 @@ function sceneFrame(force=false){
   }
   transport()
  }
- if(style==='roll')words.querySelectorAll('li').forEach((row,i)=>row.style.visibility=age>.36+i*1.16?'visible':'hidden');
- reel.classList.toggle('wipe',!slow&&age<.13&&[6,10,13.5,18.5,20.5,25.75].includes(start));
+ reel.classList.toggle('wipe',!slow&&age<.13&&[5.95,14.1,17.8,23.4,28.4,30,36.5,39.5,43.5].includes(start));
  by('strip').firstElementChild.style.transform='scaleX('+(elapsed/ending)+')';
  const second='00:'+String(Math.floor(elapsed)).padStart(2,'0');
  if(by('elapsed').textContent!==second)by('elapsed').textContent=second;

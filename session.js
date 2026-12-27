@@ -77,7 +77,9 @@ function respond(){
  document.title='FOS';decision.hidden=feed.hidden=look.hidden=true;
  chalk.clearRect(0,0,ink.width,ink.height);tc.clearRect(0,0,tape.width,tape.height);
  answer.hidden=false;
- playScene(2.85,()=>{},()=>showWorkspace())
+ by('returnEyes').src=slow?'media/watcher.jpg':'media/eyes.gif';
+ by('reply').dataset.take='';
+ playScene(7.86,drawReply,()=>showWorkspace())
 }
 // The lid is redrawn with a dry pen. The iris moves inside the contour, independently of the lid.
 function drawWatcher(frame,locked=false){
@@ -205,8 +207,8 @@ function captionFrame(t){
  }
  g.globalAlpha=.54;g.fillStyle='#070808';g.fillRect(0,H/2-48,W,96);
  const size=H>480?43:27;
- g.textAlign='center';g.textBaseline='middle';g.font='bold '+size+'px "Courier New",monospace';
- g.shadowColor='#9ce1fc';g.shadowBlur=2;
+ g.textAlign='center';g.textBaseline='middle';g.font=size+'px Ink18, sans-serif';
+ g.shadowBlur=0;
  for(let j=0;j<2;j++){
   const y=H/2+(j-.5)*(size+2);
   g.globalAlpha=.54;g.fillStyle='#b4614a';g.fillText(lines[j],W/2-1.5,y,452);
