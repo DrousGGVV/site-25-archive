@@ -47,7 +47,8 @@ const visitor=(()=>{
   const job=current={cursor,win,controller:new AbortController()};
   const signal=job.controller.signal;
   let frame,pending;
-  signal.addEventListener('abort',()=>{cancelAnimationFrame(frame);clearTimeout(pending)});
+  function clearMotion(){cancelAnimationFrame(frame);clearTimeout(pending)}
+  signal.addEventListener('abort',clearMotion);
   function done(){if(current===job){visited=true;stop();schedule()}}
   function caught(e){
    e.preventDefault();e.stopPropagation();
@@ -55,6 +56,8 @@ const visitor=(()=>{
    caughtThisSession=true;
    unschedule();
    job.controller.abort();
+   cursor.classList.remove('departing','torn');
+   cursor.querySelectorAll('.echo').forEach(el=>el.remove());
    cursor.classList.add('caught');win.classList.add('caught');
    job.dismiss=setTimeout(done,1440)
   }
@@ -64,20 +67,20 @@ const visitor=(()=>{
   win.id='otherWindow';win.hidden=true;win.setAttribute('aria-hidden','true');
   win.innerHTML='<header>'+icon('doc')+'<strong></strong><i>×</i></header><main></main><footer></footer>';
   const main=win.querySelector('main'),footer=win.querySelector('footer'),title=win.querySelector('strong');
-  win.querySelector('header i').onclick=done;
+  win.querySelector('header i').onclick=depart;
   const pos={x:rand(.32,.75)*innerWidth,y:rand(.31,.67)*workspace.clientHeight};
   const move=(x,y)=>{pos.x=x;pos.y=y;cursor.style.transform='translate3d('+Math.round(x-15)+'px,'+Math.round(y-13)+'px,0)'};
   move(pos.x,pos.y);workspace.append(win);document.body.append(cursor);
   // One cancellable job per visit, including pauses to inspect files.
   const pause=(lo,hi=lo)=>new Promise(resolve=>{pending=setTimeout(resolve,rand(lo,hi))});
   const pace=rand(.86,1.14);
-  const transit=(length,draw)=>{
+  const transit=(length,draw,continuous=!slow)=>{
    const start=performance.now();
    return new Promise(resolve=>{
     function step(now){
      if(signal.aborted)return;
      const u=Math.min(1,Math.max(0,(now-start)/length));
-     if(!slow||u===1)draw(u);
+     if(continuous||u===1)draw(u);
      if(u<1)frame=requestAnimationFrame(step);else resolve()
     }
     frame=requestAnimationFrame(step)
@@ -160,8 +163,59 @@ const visitor=(()=>{
   win.style.top=Math.round(freeY*rand(.21,.76))+'px';
   async function finish(){
    if(!win.hidden){await go(win.querySelector('header i'));await pause(170,405);win.hidden=true}
+   return depart()
+  }
+  async function depart(){
+   if(signal.aborted||job.departing)return;
+   job.departing=true;
+   clearMotion();
+   win.hidden=true;
+   main.querySelector('video')?.pause();
    job.origin.classList.remove('otherSelected');
-   await go(workspace,rand(.15,.83),rand(.18,.82));done()
+   cursor.classList.remove('writing');
+   cursor.classList.add('departing');
+   const x0=pos.x,y0=pos.y;
+   // Leave enough screen for the escape even when the close button is against an edge.
+   const dir=slow?(x0<room/2?-1:1):x0<room*.32?1:x0>room*.68?-1:pick([-1,1]);
+   const endX=dir>0?room+60:-60,dx=endX-x0;
+   if(slow){
+    await transit(620,u=>move(x0+dx*u*u*(3-2*u),y0),true);
+    done();return
+   }
+   await pause(155,260);
+   const echoes=[1,2].map(()=>{
+    const copy=cursor.firstElementChild.cloneNode(true);
+    copy.classList.add('echo');cursor.append(copy);return copy
+   });
+   // A tracking error cuts the arrow into three displaced bands. Only the
+   // real arrow receives clicks. Its two delayed images follow the same path.
+   const offset=(i,x,y)=>{echoes[i].style.transform='translate('+Math.round(x)+'px,'+Math.round(y)+'px)'};
+   cursor.classList.add('torn');
+   const jolts=[2,-5,9,0,0,-12,4,0,7,-4,0];
+   await transit(352,u=>{
+    const j=jolts[Math.floor(u*(jolts.length-1))]*dir;
+    move(x0+j,y0);offset(0,-j*1.94,1);offset(1,j*.78,-1)
+   });
+   cursor.classList.remove('torn');
+   const endY=Math.max(38,Math.min(high-35,y0+rand(-.28,.28)*high));
+   const bend=(y0>high*.5?-1:1)*Math.min(high*.10,Math.abs(dx)*.12);
+   const duration=rand(790,970),stall=rand(.31,.48);
+   function sample(u){
+    const t=Math.min(1,Math.max(0,Math.floor(u*30)/30));
+    // The mouse sticks, skips backwards a few pixels, then breaks free.
+    const d=t<stall?t:t<stall+.09?stall:t<stall+.145?stall-.027:
+      stall-.027+(t-stall-.145)*(1.027-stall)/(1-stall-.145);
+    const k=d*d*(2.25-1.25*d);
+    return [x0+dx*k,y0+(endY-y0)*k+bend*Math.sin(k*Math.PI)]
+   }
+   await transit(duration+100,u=>{
+    const t=u*(duration+100)/duration;
+    const [x,y]=sample(t);move(x,y);
+    for(let i=0;i<2;i++){
+     const [a,b]=sample(t-(i+1)*.046);offset(i,a-x,b-y)
+    }
+   });
+   done()
   }
   async function lookAround(){
    for(let j=0;j<3;j++){await go(workspace,rand(.23,.76),rand(.24,.69));await pause(390,830)}
@@ -468,7 +522,7 @@ const visitor=(()=>{
    const handle=win.querySelector('header');await go(handle,.47,.47);await pause(320,680);
    const dx=win.offsetLeft-pos.x,dy=win.offsetTop-pos.y;
    let dragging=true;
-   function follow(){if(!dragging||signal.aborted)return;
+   function follow(){if(!dragging||signal.aborted||job.departing)return;
     win.style.left=Math.max(2,Math.min(room-win.offsetWidth-2,pos.x+dx))+'px';
     win.style.top=Math.max(2,Math.min(high-win.offsetHeight-2,pos.y+dy))+'px';
     requestAnimationFrame(follow)
