@@ -218,6 +218,7 @@
  }
  function contextRows(el,x,y){
   if(isText(el))return editRows(el);
+  const file=el.closest('[data-fos-item]');if(file?.commands)return file.commands();
   const paint=el.closest('#paintWindow');if(paint?.editMenu)return paint.editMenu();
   const link=el.closest('a[href]');
   if(link)return [['Открыть ссылку',()=>link.click()],['Копировать адрес',()=>copyText(link.href)]];
@@ -245,7 +246,7 @@
    [windowEl.classList.contains('maximized')?'Восстановить':'Развернуть',()=>windowEl.querySelector('.bmax').click()],
    null,['Закрыть',()=>windowEl.querySelector('.close').click()]];
   if(inDesk()&&el.closest('#workspace,#bar')){
-   return [['Управление персоналом',()=>id('staffIconButton').click()],null,
+   return [['Мой компьютер',()=>id('myComputer').click()],['Управление персоналом',()=>id('staffIconButton').click()],null,
     ['Paint',()=>id('paintStart').click()],['Блокнот',()=>id('noteStart').click()],null,
     ['Упорядочить значки',arrange]]
   }
@@ -424,7 +425,9 @@
   const save=node('button','','Сохранить .txt'),edit=node('button','','Правка');
   save.onclick=saveNote;
   edit.onpointerdown=e=>e.preventDefault();edit.onclick=()=>fromButton(edit,editRows(memo));
-  bar.append(save,edit);
+  const disk=node('button','','На диск…');
+  disk.onclick=()=>window.fosDrive.save('text',memo.value);
+  bar.append(save,disk,edit);
   const info=node('footer','osStatus','Текстовый документ');
   el.append(bar,memo,info);
   memo.oninput=()=>{info.textContent='Знаков — '+memo.value.length};

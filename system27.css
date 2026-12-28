@@ -1,0 +1,72 @@
+body:not([data-phase=workspace]) #menu .app27{display:none}
+body:not([data-phase=workspace]) #tray #ru{pointer-events:none}
+#bar #tray #ru{display:grid!important;place-items:center;min-width:24px;width:25px;height:21px;padding:0;box-shadow:none;background:#000080;color:white;font:12px Tahoma,Arial}
+#bar #tray #ru:active{box-shadow:var(--low)}
+#workspace .fosWindow:is(.computer,.reader27):not(.maximized){width:min(720px,94%);height:min(464px,92%)}
+#workspace .fosWindow:is(.calc,.calendar,.run):not(.maximized){width:min(324px,96%);height:min(355px,95%);left:54%;top:48%}
+#workspace .fosWindow.run:not(.maximized){width:min(386px,96%);height:min(181px,93%)}
+#workspace .fosWindow:is(.calc,.calendar,.run,.computer,.reader27){display:flex;flex-direction:column;min-height:0}
+#workspace .fosWindow[hidden]{display:none!important}
+#workspace .fosWindow:is(.calendar,.calc,.run)>:not(header){max-width:460px;width:calc(100% - 18px);margin-inline:auto}
+.read27,.address27 input,.address27 div,.runForm input,.fileDialog input{background:#fff;box-shadow:var(--low);border:0;border-radius:0;padding:5px 7px;min-width:0;color:#111;user-select:text;font:14px Tahoma,Arial}
+.read27{text-align:right;font:23px 'Courier New',monospace;margin:10px 0 4px;overflow:hidden}
+.calcGrid{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(6,1fr);gap:5px;flex:1;padding:5px 0 10px;max-height:380px}
+.calcGrid button{min-height:21px;color:#020580;font:bold 17px Tahoma}
+.calcGrid button:nth-child(4n),.calcGrid button:nth-child(-n+2){color:#9e1010}
+.calcGrid button:last-child{grid-column:span 4}
+.dateNav{display:flex;align-items:center;justify-content:space-between;margin:10px 0}
+.dateNav button{min-width:35px}
+.days27{display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(7,1fr);text-align:center;flex:1;background:white;padding:5px;box-shadow:var(--low);margin-bottom:6px;max-height:320px}
+.days27 button,.days27 button:active{background:#fff;box-shadow:none;min-height:17px;padding:2px}
+.days27 :nth-child(7n),.days27 :nth-child(7n-1){color:#930606}
+.days27 button:is(:hover,.chosenDay){background:navy;color:#fff}
+.calendar .osStatus{margin-block:5px}
+.fileDialog form,.runForm{padding:9px;text-align:right}
+.fileDialog form div,.runForm div{text-align:left;overflow-wrap:anywhere;line-height:1.55}
+.fileDialog input,.runForm input{width:100%;margin:8px 0;font-size:16px}
+.fileDialog form button,.runForm button{min-width:78px;margin-left:6px;height:27px}
+.fileError{color:#870000}
+#workspace .driveNav{overflow:auto;scrollbar-width:none;min-height:31px}
+.driveNav button{flex:none}
+.address27{display:grid;grid-template-columns:auto 1fr minmax(94px,26%);align-items:center;gap:6px;padding:2px 3px 4px}
+.address27 div{white-space:nowrap;overflow:hidden;user-select:none}
+.driveBody{display:flex;min-height:0;flex:1;gap:4px}
+.driveBody aside,.fileList{background:white;box-shadow:var(--low);padding:5px;overflow:auto;overscroll-behavior:contain}
+.driveBody aside{flex:0 0 203px}
+.driveBody aside button,.driveBody .fileItem button{display:flex;align-items:center;justify-content:flex-start;background:none;box-shadow:none;gap:7px;min-height:28px;width:100%;font:14px Tahoma,Arial;text-align:left;padding:4px}
+.driveBody aside button:not(:first-child){padding-left:17px}
+.driveBody aside button .ico{width:20px;height:20px;flex:none}
+.driveBody aside button.here{background:#dfdfdf}
+.driveBody aside button:hover,.driveBody .fileItem button:is(:focus-visible,:hover){background:#000080;color:white}
+.fileList{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);align-content:start}
+.fileList.large27{grid-template-columns:repeat(auto-fill,minmax(min(103px,100%),1fr));gap:7px 3px}
+.fileItem{position:relative;display:flex;min-width:0}
+.fileItem .fileOpen span{overflow-wrap:anywhere;min-width:0}
+.fileItem .ico{width:21px;height:21px;flex:none}
+.large27 .fileItem .fileOpen{flex-direction:column;gap:5px;text-align:center;padding:7px 2px;min-height:80px}
+.large27 .fileItem .ico{width:37px;height:37px}
+.driveBody .fileItem .more27{width:24px;min-height:22px;height:23px;font:bold 16px/1 Arial;align-self:center;justify-content:center;box-shadow:var(--high);background:var(--win);padding:0 0 7px}
+.large27 .more27{position:absolute;top:3px;right:1px}
+.empty27{grid-column:1/-1;color:#666;margin:12px}
+.picture27{flex:1;min-height:0;object-fit:contain;background:#777;margin-top:3px}
+.keyboard27{position:fixed;z-index:95;bottom:var(--task);left:50%;transform:translateX(-50%);width:min(640px,100%);height:var(--keys27);box-shadow:var(--high);padding:4px;display:grid;grid-template-rows:repeat(5,1fr);gap:2px;background:var(--win);touch-action:manipulation}
+.keyboard27 div{display:flex;justify-content:center;gap:2px}
+.keyboard27 button{padding:0;min-width:0;min-height:0;flex:1;max-width:10%;font:16px Arial}
+.keyboard27 div:last-child button:nth-child(3){flex:4;max-width:none}
+body.typing27{--keys27:min(225px,39dvh)}
+body.typing27 #workspace{bottom:calc(var(--task) + var(--keys27))}
+@media(max-width:760px){
+ #workspace .fosWindow:is(.calc,.run,.calendar,.reader27,.computer):not(.maximized){inset:0!important;width:100%;height:100%;transform:none}
+ #workspace .fosWindow:is(.calc,.run,.calendar){overflow:auto}
+ #workspace .fosWindow:is(.calendar,.calc)>:is(.days27,.calcGrid){max-height:560px}
+ #workspace .fosWindow:is(.calendar,.calc)>:is(.dateNav,.read27){margin-top:auto;margin-bottom:8px}
+ #workspace .fosWindow:is(.calendar,.calc)>:last-child{margin-bottom:auto}
+ .driveBody aside{display:none}
+ #workspace .driveNav button{padding:3px 6px;font-size:13px}
+ .address27 input{font-size:16px}
+ .fileList.large27{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}
+ #workspace .note .osTools button{font-size:13px;padding:2px 5px}
+ #bar #apps{min-width:0}
+}
+@media(max-width:380px){#bar #tray #ru{margin:0 1px;width:21px;min-width:21px;font-size:11px}#workspace .driveNav button{padding:3px 4px;font-size:12px}}
+@media(max-height:360px){.read27{font-size:16px;margin-block:3px}.calcGrid{gap:2px}.dateNav{margin:3px 0}}

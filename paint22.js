@@ -329,7 +329,7 @@
  function build(el){
   host=el;el.editMenu=items;
   const menus=node('div','osTools');
-  const file=button('Файл',()=>fromButton(file,[['Создать',()=>{setSelection(null);clearArea()}],['Увеличить холст до 1600 × 1000',W<1600?enlarge:null],['Сохранить как PNG…',save]]));
+  const file=button('Файл',()=>fromButton(file,[['Создать',()=>{setSelection(null);clearArea()}],['Увеличить холст до 1600 × 1000',W<1600?enlarge:null],['Сохранить на диск FOS…',()=>canvas.toBlob(blob=>{if(blob)window.fosDrive.save('image',blob)},'image/png')],['Сохранить как PNG…',save]]));
   const edit=button('Правка',()=>fromButton(edit,items()));
   back=button('↶',()=>rewind(undo,redo),'undo');forward=button('↷',()=>rewind(redo,undo),'undo');
   back.title='Отменить';forward.title='Повторить';

@@ -157,7 +157,7 @@ input.onkeydown=e=>{
 };
 for(const b of modes)b.onclick=()=>{order=sort===b.dataset.sort?-order:1;sort=b.dataset.sort;render()};
 document.addEventListener('keydown',e=>{
- if(phase!=='workspace'||box.open||!menu.hidden)return;
+ if(phase!=='workspace'||document.querySelector('dialog[open],.osMenu:not([hidden])')||!menu.hidden)return;
  if(e.key==='Escape'&&current){
   if(current.el===directory&&input.value){input.value='';render()}
   else dismiss(current,true);
