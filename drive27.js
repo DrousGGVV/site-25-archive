@@ -13,7 +13,7 @@ const tree=[
  fixed('staff','d','Список сотрудников','staffIcon',()=>by('staffIconButton').click()),
  fixed('warning','d','ВАЖНО!!.txt','noteIcon',()=>by('importantNote').click()),
  fixed('dos','a','DOOM.EXE','dos',()=>{by('paintStart').click();if(!by('paintWindow').classList.contains('arcade'))document.querySelector('.dosKey').click()}),
- ...['paintStart','noteStart','calcStart','dateStart','runStart'].map(k=>fixed(k,'apps',by(k).textContent,by(k).querySelector('use').getAttribute('href').slice(1),()=>by(k).click())),
+ ...['paintStart','noteStart','calcStart','minesStart','dateStart','runStart'].map(k=>fixed(k,'apps',by(k).textContent,by(k).querySelector('use').getAttribute('href').slice(1),()=>by(k).click())),
  ...[...workspace.querySelectorAll('.personFile[data-case]')].map(e=>fixed('case_'+e.dataset.case,'d',by('case-'+e.dataset.case).content.querySelector('h1').textContent,'doc',()=>e.click()))
 ];
 const get=id=>tree.find(f=>f.id===id)||items.find(f=>f.id===id);

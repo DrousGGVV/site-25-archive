@@ -146,9 +146,9 @@ function calendar(){
 function run(){
  openFosApp('run','Выполнить','dos',el=>{
   const form=node('form','runForm'),input=node('input');input.type='text';input.setAttribute('aria-label','Открыть');input.spellcheck=false;
-  const table={explorer:'computerStart',notepad:'noteStart',paint:'paintStart',mspaint:'paintStart',calc:'calcStart',calendar:'dateStart',staff:'staffStart',doom:'paintStart'};
+  const table={explorer:'computerStart',notepad:'noteStart',paint:'paintStart',mspaint:'paintStart',calc:'calcStart',mines:'minesStart',calendar:'dateStart',staff:'staffStart',doom:'paintStart'};
   const ok=node('button','','ОК');ok.type='submit';
-  form.append(node('div','','explorer   ·   notepad   ·   paint   ·   calc   ·   calendar   ·   staff   ·   doom'),input,ok,button('Отмена',()=>el.querySelector('.close').click()));
+  form.append(node('div','','explorer   ·   notepad   ·   paint   ·   calc   ·   mines   ·   calendar   ·   staff   ·   doom'),input,ok,button('Отмена',()=>el.querySelector('.close').click()));
   form.onsubmit=e=>{
    e.preventDefault();const k=input.value.trim().toLowerCase().replace(/\.exe$/,'');
    if(!Object.hasOwn(table,k)){report('Программа не найдена');input.select();return}

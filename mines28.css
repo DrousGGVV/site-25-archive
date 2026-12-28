@@ -1,0 +1,18 @@
+#workspace .mines{display:flex;flex-direction:column;--size:clamp(23px,min(92vw / var(--cols),(92dvh - 163px) / var(--rows)),32px)}
+#workspace .mines:not(.maximized){width:min(97%,max(314px,calc(var(--size) * var(--cols) + 32px)));height:min(98%,calc(var(--size) * var(--rows) + 163px))}
+#workspace .mines[hidden]{display:none}
+.minePanel{display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:var(--low);padding:7px 4px;margin:2px 3px 6px}
+.minePanel output{background:#160c0c;box-shadow:inset 1px 1px #000,1px 1px #fff;color:#ff5841;min-width:53px;padding:2px;text-align:center;font:bold 23px/1.1 'Courier New',monospace}
+.minePanel button{display:grid;place-items:center;min-height:31px;padding:2px 8px;font:14px Tahoma,Arial}
+.minePanel button[aria-pressed=true]{box-shadow:var(--low);background:#eee}
+.minePanel svg{width:20px;height:20px}
+.fieldWrap{display:flex;overflow:auto;min-height:0;flex:1;margin:0 3px 3px;padding:3px;box-shadow:var(--low);overscroll-behavior:contain;background:#aaa9a4;touch-action:pan-x pan-y}
+.field28{display:grid;grid-template-columns:repeat(var(--cols),var(--size));width:max-content;margin:auto;flex:none;user-select:none;-webkit-touch-callout:none}
+.field28 button,.field28 button:active{width:var(--size);height:var(--size);display:grid;place-items:center;padding:0;min-height:0;min-width:0;line-height:1;border:0;border-radius:0;font:bold calc(var(--size)*.7)/1 'Courier New',monospace;box-shadow:var(--high);color:#161616;background:#d4d0c8;touch-action:manipulation}
+.field28 button:focus-visible{outline:2px dotted #131351;outline-offset:-4px}
+.field28 button svg,.field28 button .ico{width:74%;height:74%;pointer-events:none}
+.field28 button.exposed,.field28 button:active{box-shadow:inset 1px 1px #8e8d88;background:#c5c3bd}
+.field28 button.hit{background:#ff4d33}
+.field28 [data-num="1"]{color:#102fbb}.field28 [data-num="2"]{color:#126421}.field28 [data-num="3"],.field28 button.wrong{color:#b50706}.field28 [data-num="4"]{color:navy}.field28 [data-num="5"]{color:maroon}.field28 [data-num="6"]{color:teal}
+@media(max-width:760px){#workspace .mines:not(.maximized){width:100%;height:100%}#workspace .mines{--size:clamp(23px,min(94vw / var(--cols),(95dvh - 180px) / var(--rows)),40px)}}
+@media(max-height:460px){#workspace .mines .mineTools{height:24px;margin:0}.minePanel{padding:3px;margin:0 2px 3px}.mines .osStatus{display:none}}
