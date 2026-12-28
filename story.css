@@ -95,7 +95,31 @@ body[data-phase=reel]:has(#reel:is([data-bg=black],[data-bg=leader]):not(.paused
 #otherWindow .reading{padding:9px 10px;background:#fafafa;font:14px/1.36 'Courier New',monospace;white-space:pre-line;overflow-wrap:anywhere}
 #otherWindow p{margin:0}
 #otherWindow main img{float:left;width:33%;height:auto;margin:0 9px 4px 0;max-height:135px;object-fit:cover;object-position:top}
-#secondPointer,#secondPointer:hover,#secondPointer:active{position:absolute;z-index:13;top:0;left:0;padding:0;width:46px;height:46px;color:white;background:transparent;box-shadow:none;border:0;cursor:crosshair;touch-action:none}
+#secondPointer,#secondPointer:hover,#secondPointer:active{position:fixed;z-index:34;top:0;left:0;padding:0;width:46px;height:46px;color:white;background:transparent;box-shadow:none;border:0;cursor:crosshair;touch-action:none}
+#bar .otherSelected{box-shadow:var(--low)!important;background:#eee}
+#workspace #otherWindow{pointer-events:auto}
+#otherWindow header{background:linear-gradient(90deg,#082269,#3177af);color:white}
+#otherWindow .visitNote,#otherWindow .visitPaint{display:flex;flex-direction:column;background:var(--win);padding:0;box-shadow:none}
+#otherWindow .visitMenu{font:13px/25px Tahoma,Arial,sans-serif;white-space:pre;padding-left:4px}
+#otherWindow .visitPaper{background:white;flex:1;box-shadow:var(--low);white-space:pre-wrap;overflow-wrap:anywhere;padding:6px;line-height:1.28;font-family:Consolas,'Courier New',monospace;font-size:17px}
+#otherWindow .visitCaret{display:inline-block;width:1px;height:1.13em;background:#111;vertical-align:-.22em;animation:visitorBlink 1.12s steps(1) infinite}
+#otherWindow .noteSelected,#otherWindow .days .on{background:navy;color:white}
+@keyframes visitorBlink{50%{visibility:hidden}}
+#secondPointer.writing svg{visibility:hidden}
+#secondPointer.writing:after{content:'';position:absolute;top:10px;left:11px;width:9px;height:19px;border:solid #161616;border-width:2px 0;background:linear-gradient(90deg,transparent 36%,#111 36% 64%,transparent 64%);filter:drop-shadow(1px 0 #fff)}
+#secondPointer.writing.caught:after{animation:breakup .34s 1.06s steps(1) forwards}
+.quietDisplay :is(#otherWindow .visitCaret,#secondPointer.caught svg,#otherWindow.caught),.quietDisplay #secondPointer.writing.caught:after{animation:none!important}
+#otherWindow .visitPaint{flex-direction:row;gap:4px}
+#otherWindow .visitTools{width:26px;display:flex;flex:none;flex-direction:column;align-items:center;gap:3px}
+#otherWindow .visitTools svg{height:25px;padding:2px;width:25px;box-shadow:var(--low)}
+#otherWindow .visitTools i{width:17px;height:17px;box-shadow:var(--low)}
+#otherWindow .visitPaint canvas{flex:1;width:0;height:100%;background:white;box-shadow:var(--low)}
+#otherWindow .visitCalendar{display:flex;flex-direction:column;padding:5px 10%;font-size:13px}
+#otherWindow .month{display:flex;justify-content:space-between;margin-bottom:4px}
+#otherWindow .month b{background:var(--win);box-shadow:var(--high);padding:1px 5px}
+#otherWindow .days{display:grid;grid-template-columns:repeat(7,1fr);flex:1;text-align:center;align-items:center}
+#otherWindow .days b{color:#777}
+@media(max-height:330px){#otherWindow .visitCalendar{font-size:11px}}
 #secondPointer svg{position:absolute;top:13px;left:15px;width:18px;height:24px;filter:drop-shadow(1px 2px 0 #0009)}
 #secondPointer.caught svg{animation:breakup .34s 1.06s steps(1) forwards}
 #otherWindow.caught{animation:breakup .26s 1.16s steps(1) forwards}

@@ -22,11 +22,12 @@ const visitor=(()=>{
  const rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
  const keys=all('#workspace .personFile[data-case]');
  let current=null,timer,visited=false,caughtThisSession=false,previous='',bag=[],lastAction='';
- const canVisit=()=>!caughtThisSession&&phase==='workspace'&&!document.hidden&&!slow&&menu.hidden&&!box.open&&!document.querySelector('.osMenu:not([hidden]),.iconMoving')&&!workspace.querySelector('.fosWindow:not([hidden])');
+ const canVisit=()=>!caughtThisSession&&phase==='workspace'&&!document.hidden&&!workspace.hidden&&menu.hidden&&!box.open&&!document.querySelector('.osMenu:not([hidden]),.iconMoving')&&!workspace.querySelector('.fosWindow:not([hidden])');
+ function unschedule(){clearTimeout(timer);timer=null}
  function schedule(){
-  clearTimeout(timer);
-  if(!canVisit()||current)return;
-  timer=setTimeout(visit,visited?rand(34000,69000):rand(5600,12600));
+  // A click can assign hidden=true to an already closed menu. Keep the existing deadline.
+  if(timer!=null||!canVisit()||current)return;
+  timer=setTimeout(visit,visited?rand(18000,32000):rand(2800,4700));
  }
  function stop(){
   if(!current)return;
@@ -36,23 +37,23 @@ const visitor=(()=>{
  }
  function refresh(){
   if(caughtThisSession&&current&&phase==='workspace')return; // Let the last glitch finish.
-  if(!canVisit()){clearTimeout(timer);stop()}else schedule()
+  if(!canVisit()){unschedule();stop()}else schedule()
  }
  async function visit(){
+  unschedule();
   if(current||!canVisit())return;
-  clearTimeout(timer);
-  visited=true;
+  const first=!visited;
   const cursor=document.createElement('button'),win=document.createElement('div');
   const job=current={cursor,win,controller:new AbortController()};
   const signal=job.controller.signal;
   let frame,pending;
   signal.addEventListener('abort',()=>{cancelAnimationFrame(frame);clearTimeout(pending)});
-  function done(){if(current===job){stop();schedule()}}
+  function done(){if(current===job){visited=true;stop();schedule()}}
   function caught(e){
    e.preventDefault();e.stopPropagation();
    if(signal.aborted)return;
    caughtThisSession=true;
-   clearTimeout(timer);
+   unschedule();
    job.controller.abort();
    cursor.classList.add('caught');win.classList.add('caught');
    job.dismiss=setTimeout(done,1440)
@@ -63,25 +64,47 @@ const visitor=(()=>{
   win.id='otherWindow';win.hidden=true;win.setAttribute('aria-hidden','true');
   win.innerHTML='<header>'+icon('doc')+'<strong></strong><i>×</i></header><main></main><footer></footer>';
   const main=win.querySelector('main'),footer=win.querySelector('footer'),title=win.querySelector('strong');
-  const pos={x:rand(.34,.88)*innerWidth,y:rand(.18,.73)*workspace.clientHeight};
+  win.querySelector('header i').onclick=done;
+  const pos={x:rand(.32,.75)*innerWidth,y:rand(.31,.67)*workspace.clientHeight};
   const move=(x,y)=>{pos.x=x;pos.y=y;cursor.style.transform='translate3d('+Math.round(x-15)+'px,'+Math.round(y-13)+'px,0)'};
-  move(pos.x,pos.y);workspace.append(win,cursor);
+  move(pos.x,pos.y);workspace.append(win);document.body.append(cursor);
   // One cancellable job per visit, including pauses to inspect files.
   const pause=(lo,hi=lo)=>new Promise(resolve=>{pending=setTimeout(resolve,rand(lo,hi))});
-  const go=(el,a=.4,b=.51,ms)=>{
-   const r=el.getBoundingClientRect(),x=r.x+a*r.width,y=r.y+b*r.height;
-   const x0=pos.x,y0=pos.y,dx=x-x0,dy=y-y0,bend=rand(-.16,.16);
-   const length=ms||Math.min(1550,Math.hypot(dx,dy)*1.32+rand(295,560));
+  const pace=rand(.86,1.14);
+  const transit=(length,draw)=>{
    const start=performance.now();
    return new Promise(resolve=>{
     function step(now){
-     const u=Math.min(1,(now-start)/length),t=1-Math.pow(1-u,1.66),offset=Math.sin(t*Math.PI)*bend;
-     move(x0+dx*t-dy*offset,y0+dy*t+dx*offset);
+     if(signal.aborted)return;
+     const u=Math.min(1,Math.max(0,(now-start)/length));
+     if(!slow||u===1)draw(u);
      if(u<1)frame=requestAnimationFrame(step);else resolve()
     }
     frame=requestAnimationFrame(step)
    })
   };
+  // One quick reach, sometimes followed by a much smaller correction.
+  async function reach(x,y,ms,precise=false){
+   const x0=pos.x,y0=pos.y,dx=x-x0,dy=y-y0,d=Math.hypot(dx,dy);
+   const length=ms||pace*(rand(145,245)+Math.min(640,Math.sqrt(d)*16));
+   const bend=rand(-.116,.116),bias=rand(-.24,.24);
+   const adjust=!slow&&!precise&&d>105&&Math.random()<.54;
+   const miss=adjust?rand(-12,8):0,side=adjust?rand(-5,5):0;
+   const mx=miss*dx/(d||1)-side*dy/(d||1),my=miss*dy/(d||1)+side*dx/(d||1);
+   await transit(length,u=>{
+    const v=u+u*(1-u)*.36,t=v*v*(3-2*v);
+    const arc=t*(1-t)*4*bend*(1+bias*(2*t-1));
+    move(x0+(dx+mx)*t-dy*arc,y0+(dy+my)*t+dx*arc)
+   });
+   if(adjust){
+    await pause(48,154);
+    await transit(rand(96,210),u=>move(x+mx*(1-u)**2,y+my*(1-u)**2))
+   }
+  }
+  function go(el,a=.4,b=.51,ms){
+   const r=el.getBoundingClientRect();
+   return reach(r.x+a*r.width,r.y+b*r.height,ms)
+  }
   function show(caption,status){
    title.textContent=caption;footer.textContent=status;
    main.replaceChildren();main.className='';main.scrollTop=0;win.hidden=false;
@@ -102,9 +125,15 @@ const visitor=(()=>{
    const parts=[...sheet.querySelectorAll('.exhibits>.extract')].filter(el=>el.querySelector('p')?.textContent.length>25);
    return {el,source,sheet,person,code,parts,photo:sheet.querySelector('.scan img'),dept:source.dataset.dept,position:fields['Должность']};
   });
-  const actions=['read','attachment','search','department','sort','portraits','zoom','cctv','hesitate','card','copies','move','look','properties'];
+  const notes=['alone','whose','why','rewrite','draft'];
+  const drawings=['eye','tally','house'];
+  const actions=['read','attachment','search','department','sort','portraits','zoom','cctv','hesitate','card','copies','move','look','properties',...notes,...drawings,'calendar','findName','inbox','rename','compare','terminal'];
   if(!bag.length)bag=actions.slice();
-  const task=pick(bag.filter(k=>k!==lastAction));
+  const group=k=>notes.includes(k)?'note':drawings.includes(k)?'paint':k;
+  let choices=bag.filter(k=>group(k)!==group(lastAction));
+  if(!choices.length)choices=bag;
+  const writing=choices.filter(k=>notes.includes(k));
+  const task=pick(first&&writing.length&&Math.random()<.62?writing:choices);
   bag.splice(bag.indexOf(task),1);lastAction=task;win.dataset.activity=task;
   const pool=records.filter(r=>{
    if(task==='attachment')return r.parts.length;
@@ -116,8 +145,15 @@ const visitor=(()=>{
   const {el:key,source,sheet,person:name,code,parts,photo:portrait,dept}=record;
   previous=key.dataset.case;
   const staff=by('staffIconButton');
-  const fromList=staff.offsetWidth&&['department','sort','portraits','search','card'].includes(task);
+  const fromList=staff.offsetWidth&&['department','sort','portraits','search','card','findName','compare'].includes(task);
   job.origin=task==='cctv'||task==='hesitate'?blackFile:fromList?staff:key;
+  const app=group(task);
+  if(app==='note'||app==='paint'){
+   const shortcut=document.querySelector('#fastLaunch [data-launch="'+app+'"]');
+   job.origin=shortcut?.offsetWidth?shortcut:by('start')
+  }
+  if(task==='calendar')job.origin=by('clock');
+  if(task==='terminal'||task==='inbox')job.origin=by('start');
   const room=workspace.clientWidth,high=workspace.clientHeight;
   const freeX=Math.max(12,room-355),freeY=Math.max(12,high-246);
   win.style.left=Math.round(freeX*rand(.24,.84))+'px';
@@ -130,8 +166,180 @@ const visitor=(()=>{
   async function lookAround(){
    for(let j=0;j<3;j++){await go(workspace,rand(.23,.76),rand(.24,.69));await pause(390,830)}
   }
+  const cadence=rand(.82,1.26);
   async function printTo(row,string){
-   for(const letter of string){row.append(letter);await pause(94,235)}
+   let previous='';
+   for(const letter of string){
+    const rest=letter==='\n'?rand(470,980):/[?!.,]/.test(letter)?rand(265,690):
+     previous===' '?rand(150,390):previous===letter?rand(51,105):rand(66,196);
+    await pause(rest*cadence);
+    row.append(letter);previous=letter
+   }
+  }
+  function toolIcon(id){win.querySelector('header svg').outerHTML=icon(id)}
+  const piece=(tag,container,cls,text)=>{
+   const el=document.createElement(tag);el.className=cls||'';
+   if(text!=null)el.textContent=text;
+   container.append(el);return el
+  };
+  async function eraseLetters(row,count){
+   for(let i=0;i<count;i++){
+    row.textContent=row.textContent.slice(0,-1);
+    await pause(i===0?125:55,i===0?243:116)
+   }
+  }
+  async function writeNote(){
+   // This is a separate, disposable view. Never focus or type into the reader's editor.
+   show('Безымянный — Блокнот','Стр. 1     Столбец 1');
+   toolIcon('noteIcon');main.className='visitNote';
+   piece('div',main,'visitMenu','Файл     Правка     Поиск     Справка');
+   const paper=piece('div',main,'visitPaper'),type=piece('span',paper,'visitText');
+   const caret=piece('i',paper,'visitCaret');
+   const change=()=>{
+    const lines=type.textContent.split('\n');
+    footer.textContent='Стр. '+lines.length+'     Столбец '+(lines.at(-1).length+1)
+   };
+   const update=new MutationObserver(change);
+   update.observe(type,{childList:true});
+   signal.addEventListener('abort',()=>update.disconnect(),{once:true});
+   await go(paper,.24,.25);await pause(290,640);cursor.classList.add('writing');
+   await go(paper,rand(.43,.69),rand(.35,.61),rand(210,440));await pause(405,1090);
+   if(task==='alone'){
+    await printTo(type,'Я');await pause(1060,1970);
+    await printTo(type,' один');await pause(690,1250);
+    if(Math.random()<.42)await printTo(type,'?')
+   }else if(task==='whose'){
+    await printTo(type,'Чей');await pause(470,1040);await printTo(type,'?')
+   }else if(task==='why'){
+    if(Math.random()<.5){
+     await printTo(type,'Зачм');await pause(310,690);await eraseLetters(type,1);
+     await pause(122,313);await printTo(type,'ем')
+    }else await printTo(type,'Зачем');
+    await pause(810,1590);if(Math.random()<.54)await printTo(type,'?')
+   }else if(task==='rewrite'){
+    await printTo(type,'Ты');await pause(640,1280);
+    await eraseLetters(type,2);await pause(401,890);await printTo(type,'Я');
+    await pause(890,1580);if(Math.random()<.5)await printTo(type,' здесь')
+   }else{
+    const pair=pick([['Кто',' здесь?'],['Я',' тебя вижу'],['Ты',' один?'],['Это',' моё?'],['Ты здесь?','\nЯ здесь.'],['Я',' помню']]);
+    await printTo(type,pair[0]);await pause(720,1460);await printTo(type,pair[1])
+   }
+   await pause(1370,2350);await go(caret,.5,.75);await pause(490,1040);
+   if(task==='rewrite'||task==='draft'||Math.random()<.28){
+    type.classList.add('noteSelected');await pause(320,815);
+    type.textContent='';type.classList.remove('noteSelected');await pause(520,1150)
+   }
+   cursor.classList.remove('writing');return finish()
+  }
+  async function drawNote(){
+   show('Безымянный — Paint','Карандаш');toolIcon('paintIcon');
+   main.className='visitPaint';
+   const tools=piece('div',main,'visitTools');
+   tools.innerHTML='<svg viewBox="0 0 20 20" fill="#ffcf31" stroke="#111"><path d="M2 18L4 12L14 2L18 6L8 16Z"/><path fill="#fff" d="M2 18L4 12L8 16Z"/></svg>';
+   for(const color of ['black','white','#911727','navy','#086331'])piece('i',tools).style.background=color;
+   const canvas=piece('canvas',main);canvas.width=320;canvas.height=154;
+   const pen=canvas.getContext('2d');pen.lineWidth=1.75;pen.lineJoin=pen.lineCap='round';
+   const ring=(x,y,r)=>Array.from({length:28},(_,n)=>{
+    const a=2*Math.PI*n/27;
+    return [x+Math.cos(a)*r+rand(-1,1),y+Math.sin(a)*r+rand(-1,1)]
+   });
+   const sketches={
+    eye:[[[66,78],[89,60],[121,46],[150,40],[173,41],[204,49],[228,61],[249,76]],
+     [[249,76],[230,90],[202,103],[172,111],[138,109],[111,102],[84,89],[66,78]],
+     ring(157,76,33),ring(157,76,12),ring(157,76,9),ring(157,76,6),ring(157,76,3)],
+    tally:[...Array.from({length:4},(_,j)=>[[103+j*24,42+rand(-3,4)],[101+j*24,111+rand(-4,3)]]),
+     [[86,99],[188,55]],[[218,38],[215,110]]],
+    house:[[[90,72],[159,21],[224,72]],[[104,62],[103,126],[212,125],[212,63]],
+     [[142,124],[143,81],[172,82],[171,124]],[[185,76],[201,76],[201,94],[185,94],[185,76]],
+     [[192,76],[192,94]],[[184,84],[201,84]]]
+   };
+   await go(tools,.47,.12);await pause(260,640);
+   const b=canvas.getBoundingClientRect();
+   const point=(x,y)=>[b.left+x/320*b.width,b.top+y/154*b.height];
+   for(const points of sketches[task]){
+    const [x0,y0]=points[0];
+    await reach(...point(x0,y0),rand(147,334),true);await pause(81,261);
+    const pixels=[];
+    let next=0;
+    for(let i=1;i<points.length;i++){
+     const [x,y]=points[i-1],[u,v]=points[i],n=Math.max(2,Math.round(Math.hypot(u-x,v-y)/4));
+     for(let j=1;j<=n;j++)pixels.push([x+(u-x)*j/n+rand(-.68,.68),y+(v-y)*j/n+rand(-.68,.68)])
+    }
+    pen.beginPath();pen.moveTo(x0,y0);
+    await transit(Math.min(1050,195+pixels.length*12)*pace,t=>{
+     const count=Math.ceil(pixels.length*(t-.055*Math.sin(t*2*Math.PI)));
+     while(next<count&&next<pixels.length)pen.lineTo(...pixels[next++]);
+     pen.stroke();
+     if(next)move(...point(...pixels[next-1]))
+    });
+    await pause(65,207)
+   }
+   await go(canvas,.87,.82);await pause(1310,2580);return finish()
+  }
+  async function explore(){
+   if(task==='calendar'){
+    show('Дата и время','Местное время');toolIcon('pc');
+    const date=new Date();date.setDate(1);
+    main.className='visitCalendar';
+    const month=piece('div',main,'month');
+    const back=piece('b',month,'','◀'),label=piece('span',month),forward=piece('b',month,'','▶');
+    const days=piece('div',main,'days');
+    const display=()=>{
+     label.textContent=date.toLocaleDateString('ru-RU',{year:'numeric',month:'long'});days.replaceChildren();
+     for(const d of ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'])piece('b',days,'',d);
+     for(let i=0;i<(date.getDay()+6)%7;i++)piece('span',days);
+     const last=new Date(date.getFullYear(),date.getMonth()+1,0).getDate();
+     for(let i=1;i<=last;i++)piece('span',days,'',i)
+    };
+    display();await go(back);
+    for(let i=0;i<3;i++){await pause(204,469);date.setMonth(date.getMonth()-1);display()}
+    const day=days.lastChild.previousSibling;await go(day);day.classList.add('on');
+    await pause(1180,1910);await go(forward);date.setMonth(date.getMonth()+1);display();await pause(635,990)
+   }else if(task==='findName'){
+    show('Управление персоналом','Найдено записей — '+records.length);
+    const find=line('Найти   ','doc');find.classList.add('query');
+    const rows=roster(),term=name.split(' ').at(-1).slice(0,4);let filter='';
+    await go(find);await pause(310,603);
+    for(const ch of term){
+     await printTo(find,ch);filter+=ch;
+     rows.forEach((row,i)=>row.hidden=!records[i].person.includes(filter));
+     footer.textContent='Найдено записей — '+rows.filter(row=>!row.hidden).length
+    }
+    await inspect(rows[records.indexOf(record)]);await detail()
+   }else if(task==='inbox'){
+    show('Почта — Личные папки','Зона 25');toolIcon('mail16');
+    line('Входящие','folder');const drafts=line('Черновики  (1)','folder');line('Отправленные','folder');
+    await inspect(drafts);show('Черновики','1 сообщение');
+    await inspect(line('Без темы','mail16'));
+    show('Без темы — Сообщение','Черновик');main.className='reading';
+    const to=piece('div',main,'query','Кому:  ');await go(to);await printTo(to,name);
+    piece('div',main,'query','Тема:  ');const body=piece('p',main);
+    await pause(640,1280);await go(main,.3,.6);await printTo(body,pick(['Это ты?','Ответь.','Я жду.','Ты ещё там?']));
+    await pause(1210,2130);await go(to,.55);await pause(533,977);to.textContent='Кому:  ';await pause(645,1034)
+   }else if(task==='rename'){
+    show('Мои документы','1 объект');const row=line('Безымянный.txt','noteIcon');
+    await inspect(row);await pause(320,870);row.classList.remove('on');
+    row.textContent='';row.classList.add('query');await printTo(row,pick(['я.txt','не моё.txt','чей.txt']));
+    await pause(935,1650);row.textContent='Безымянный.txt';row.classList.remove('query');await pause(640,1010)
+   }else if(task==='compare'){
+    show('Управление персоналом','Сотрудники');const rows=roster();
+    const first=records.indexOf(record),second=(first+1)%records.length;
+    await inspect(rows[first]);await pause(300,660);await inspect(rows[second]);
+    const both=[record,records[second]];show('Карточки сотрудников','Выбрано — 2');
+    for(const r of both){
+     line(r.person,'doc').classList.add('query');line(r.dept,'folder');line(r.code||r.source.dataset.site,'key')
+    }
+    await go(main,.56,.27);await pause(880,1340);await go(main,.33,.79);await pause(1090,1820)
+   }else{
+    show('Командная строка FOS','Сеанс СБ-04');toolIcon('dos');main.className='reading readout';
+    const text=piece('p',main,'','C:\\FOS>');await go(main,.45,.4);
+    await printTo(text,'dir /b');await pause(405,770);
+    text.append('\nPERSONAL\nARCHIVE\nTEMP\n\nC:\\FOS>');await pause(660,1280);
+    await printTo(text,'cd TEMP');await pause(520,920);text.append('\nC:\\FOS\\TEMP>');
+    await printTo(text,'dir');text.append('\nФайлов: 0');main.scrollTop=main.scrollHeight;
+    await pause(1250,1970)
+   }
+   return finish()
   }
   const roster=()=>records.map(r=>line(r.person,'doc'));
   const detail=async()=>{
@@ -142,12 +350,16 @@ const visitor=(()=>{
    info.textContent=[record.position,code,source.dataset.site].filter(Boolean).join('\n\n');main.append(info);
    await go(main,.61,.23);await pause(690,1200);await go(main,.56,.67);await pause(820,1850);
   };
-  await pause(450,990);
+  await pause(370,790);
   if(task==='look'){
    await lookAround();await go(observer,.52,.45);await pause(1480,2530);
    await go(observer,.51,.51,230);await pause(1050,1870);return finish()
   }
-  await go(job.origin,.46,.39);job.origin.classList.add('otherSelected');await pause(390,660);
+  await go(job.origin,rand(.37,.59),rand(.36,.58));job.origin.classList.add('otherSelected');await pause(210,430);
+  if(job.origin.closest('#bar'))job.origin.classList.remove('otherSelected');
+  if(app==='note')return writeNote();
+  if(app==='paint')return drawNote();
+  if(['calendar','findName','inbox','rename','compare','terminal'].includes(task))return explore();
   if(task==='hesitate'){
    await pause(1450,2350);await go(blackFile,.48,.84,310);await pause(800,1370);
    await go(key);await pause(730,1080);await go(blackFile);await pause(910,1355);return finish()
@@ -295,7 +507,7 @@ const visitor=(()=>{
  obs.observe(workspace,{childList:true,attributes:true,subtree:true,attributeFilter:['hidden']});
  for(const node of [menu,box])obs.observe(node,{attributes:true,attributeFilter:['hidden','open']});
  document.addEventListener('visibilitychange',refresh);
- addEventListener('resize',()=>{stop();schedule()});
+ addEventListener('resize',()=>{stop();refresh()});
  return {refresh,visit};
 })();
 new MutationObserver(()=>{
