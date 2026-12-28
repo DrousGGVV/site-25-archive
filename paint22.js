@@ -308,7 +308,7 @@
  function release(){cancel();contacts.clear();gesture=null}
  window.addEventListener('blur',release);
  function isActive(){
-  return host?.isConnected&&!host.hidden&&host.classList.contains('active')&&document.body.dataset.phase==='workspace'&&
+  return host?.isConnected&&!host.hidden&&!host.classList.contains('arcade')&&host.classList.contains('active')&&document.body.dataset.phase==='workspace'&&
    !document.querySelector('dialog[open],#menu:not([hidden]),.osMenu:not([hidden])')
  }
  document.addEventListener('keydown',e=>{
@@ -390,6 +390,7 @@
   const line=node('footer','osStatus artInfo');toolLabel=node('span');status=node('span','','0, 0');
   dimensions=node('span');line.append(toolLabel,status,dimensions);
   el.append(menus,viewBar,mid,paletteBar,line);
+  window.installArcade(el,menus);
   navigable(bench);hand=false;view(1,0,0);
   if(dirty)el.querySelector('header strong').textContent='Безымянный * — Paint';
   setSelection(null);update();canvas.focus({preventScroll:true});

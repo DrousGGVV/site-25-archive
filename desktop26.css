@@ -1,0 +1,38 @@
+#workspace>button:is(.personFile,#blackfile):not([hidden]),#workspace .iconGhost{
+ display:grid!important;grid-template-columns:100%;align-content:center;justify-items:center;gap:3px!important;
+ width:var(--slotWidth)!important;height:var(--slotHeight)!important;min-height:0;
+ right:auto!important;bottom:auto!important;box-sizing:border-box;padding:0!important;
+ color:#fff;touch-action:none;text-align:center;text-shadow:1px 1px #000,-1px 0 #111,0 1px 3px #000;
+}
+#workspace>button:is(.personFile,#blackfile)>svg,#workspace .iconGhost>svg{width:var(--iconHeight)!important;height:var(--iconHeight)!important}
+#workspace>button.personFile>span,#workspace .iconGhost>span{display:block;max-width:100%;font:var(--fileFont)/1.08 Tahoma,Arial,sans-serif!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 2px}
+#workspace>button.personFile.iconMoving,#workspace>button#blackfile.iconMoving{opacity:.48;z-index:1}
+#workspace .dropTarget,#workspace .iconGhost{position:absolute;pointer-events:none;z-index:19;width:var(--slotWidth);height:var(--slotHeight)}
+#workspace .dropTarget{outline:1px dotted #e8edff;outline-offset:-3px;background:#1a418d42}
+#workspace .iconGhost{left:0;top:0;opacity:.72}
+#workspace .iconGhost span:empty{height:10px;width:50px;background:#111}
+#workspace .urgent:not(.maximized){width:min(485px,96%);height:min(240px,92%)}
+.urgent .memoInput{margin-top:4px;padding:12px;line-height:1.42}
+#workspace #importantNote span{font-weight:bold!important}
+#workspace #otherWindow .visitGame{background:#000;padding:0}
+.visitGame iframe{pointer-events:none;display:block;width:100%;height:100%;border:0}
+@media(max-height:390px){#workspace .urgent{max-height:100%}}
+body.handheld :is(#film,#tapePicture).tracking{filter:none;transform:translateX(var(--slip,0px));will-change:transform}
+body.handheld #tapePicture.tracking:after,body.handheld #film.tracking:after{background-color:rgba(0,0,0,calc(1 - var(--gain,1)))}
+body.handheld #tapePicture #texture{mix-blend-mode:screen;opacity:.075}
+body.handheld #reel.wipe #texture{opacity:.37}
+body.handheld #reel[data-bg=fault] #texture{opacity:.56}
+body.handheld #film.tracking:after{content:'';position:absolute;inset:0;pointer-events:none}
+body.handheld .spawned{contain:layout paint}
+body.handheld #observer{filter:none}
+body.handheld #workspace .fosWindow{overscroll-behavior:contain}
+@supports(height:100dvh){html,body{height:100dvh}}
+@media(pointer:coarse){#paintWindow .palette{min-height:44px}#bar button{touch-action:manipulation}}
+#paintWindow .osTools .dosKey{padding:1px 5px;gap:4px;box-shadow:var(--high);font:bold 14px 'Courier New',monospace}
+#paintWindow.arcade>:not(header,.arcadeDeck){display:none}
+.arcadeDeck{display:flex;flex-direction:column;flex:1;min-height:0}
+.arcadeDeck .osTools button:last-of-type{margin-left:auto}
+.gameFrame{width:100%;height:100%;min-height:0;flex:1;border:2px inset #eee;background:#080808}
+@media(max-width:430px){#paintWindow .osTools button{font-size:12px;padding:1px 3px}#paintWindow .osTools .savePNG{font-size:0}#paintWindow .osTools .dosKey{font-size:12px;padding:1px 2px}}
+@media(max-width:370px){#paintWindow .dosKey svg{display:none}#paintWindow .osTools .undo{min-width:20px}}
+

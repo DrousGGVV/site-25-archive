@@ -118,11 +118,11 @@ function closeReader(){
  cancelScan(catalog.querySelector(".loadStatus"));openFiles(false);
  if(exhibit.open)exhibit.close();
  by('resumeFile').hidden=true;
- showWorkspace(true)
+ showWorkspace(true);fx.pulse('contact',.94,.76)
 }
 function minimizeReader(){
  cancelScan(catalog.querySelector('.loadStatus'));
- savedPosition=pane.scrollTop;showWorkspace(true);by('resumeFile').hidden=false;
+ savedPosition=pane.scrollTop;showWorkspace(true);fx.pulse('contact',.94,.76);by('resumeFile').hidden=false;
  by('resumeFile').focus({preventScroll:true})
 }
 function resumeReader(){

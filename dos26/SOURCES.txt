@@ -1,0 +1,16 @@
+js-dos / emulators 8.5.3 (DOSBox), GPL version 2. See LICENSE.
+Upstream source and build instructions:
+https://github.com/js-dos/emulators/tree/e6f4e5449a5b17ae3ea0fdccfd453c8d299e9ea5
+Distribution:
+https://www.npmjs.com/package/emulators/v/8.5.3
+
+wdosbox.js and wdosbox.wasm are unmodified from the npm distribution.
+Local modification in dist/emulators.js for the FOS launcher (2026-12-27):
+replace eval.call(window,p) with the following same-origin script loader
+so the frame can run without granting unsafe-eval to JavaScript.
+
+await new Promise((ok,fail)=>{const script=document.createElement("script");script.src=e;script.onload=ok;script.onerror=fail;document.head.append(script)})
+
+Separate software: DOOM shareware 1.9 by id Software, unchanged user-supplied
+archive doom_v19_sw.zip, distributed free of charge. Not covered by the GPL.
+https://sources.debian.org/src/doom-wad-shareware/1.9.fixed-4/debian/copyright/#L217

@@ -235,9 +235,11 @@
    const label=id('case-'+shortcut.dataset.case).dataset.title;
    const rows=[['Открыть',()=>shortcut.click()],null,['Копировать название',()=>copyText(label),'Ctrl+C'],
     ['Создать ярлык',()=>cloneShortcut(shortcut)],['Переместить',()=>beginMove(shortcut)]];
-   if(shortcut.dataset.shortcut)rows.push(['Удалить ярлык',()=>{shortcut.remove();selected=null}]);
+   if(shortcut.dataset.shortcut)rows.push(['Удалить ярлык',()=>{shortcut.remove();selected=null;layout()}]);
    return rows
   }
+  const other=el.closest('#blackfile,.personFile');
+  if(inDesk()&&other)return [['Открыть',()=>other.click()],['Переместить',()=>beginMove(other)]];
   const windowEl=el.closest('.fosWindow');
   if(windowEl)return [['Свернуть',()=>windowEl.querySelector('.bmin').click()],
    [windowEl.classList.contains('maximized')?'Восстановить':'Развернуть',()=>windowEl.querySelector('.bmax').click()],
@@ -285,67 +287,125 @@
   selected?.classList.remove('chosen');selected=el;el?.classList.add('chosen')
  }
  const desktop=id('workspace');
- function position(el,x,y){
-  const dx=Math.round(Math.max(0,Math.min(x,desktop.clientWidth-el.offsetWidth)));
-  const dy=Math.round(Math.max(0,Math.min(y,desktop.clientHeight-el.offsetHeight)));
-  el.classList.add('placed');el.style.setProperty('left',dx+'px','important');el.style.setProperty('top',dy+'px','important')
+ // A drag leaves the source in place until the drop. The translucent copy is
+ // inert. Each visible file owns exactly one slot in the desktop grid.
+ const buttons=()=>Array.from(desktop.querySelectorAll(':scope > button:is(.personFile,#blackfile):not([hidden])'));
+ let grid=[],cellW,cellH,cols,rows,motion=null,suppress=0;
+ const spots=new Map(),preferences=new Map();
+ try{for(const [k,v] of Object.entries(JSON.parse(localStorage.getItem('fos26:grid')||'{}')))if(Array.isArray(v)&&v.length===2&&v.every(n=>n>=0&&n<=1))preferences.set(k,v)}catch{}
+ const guide=node('div','dropTarget');guide.hidden=true;desktop.append(guide);
+ const saveGrid=()=>{try{localStorage.setItem('fos26:grid',JSON.stringify(Object.fromEntries(preferences)))}catch{}};
+ function nearest(el,x,y){
+  let dst,low=Infinity;
+  for(const slot of grid){
+   if(slot.owner&&slot.owner!==el)continue;
+   const d=(slot.x-x)**2+(slot.y-y)**2;
+   if(d<low){low=d;dst=slot}
+  }
+  return dst
+ }
+ function place(el,slot,persist=false){
+  if(!slot)return;
+  const old=spots.get(el);if(old)old.owner=null;
+  slot.owner=el;spots.set(el,slot);
+  el.style.setProperty('left',slot.x+'px','important');el.style.setProperty('top',slot.y+'px','important');
+  if(persist&&el.id){
+   preferences.set(el.id,[slot.c/Math.max(1,cols-1),slot.r/Math.max(1,rows-1)]);saveGrid()
+  }
+ }
+ function layout(){
+  if(!desktop.clientWidth||!desktop.clientHeight)return;
+  const w=desktop.clientWidth,h=desktop.clientHeight,items=buttons(),n=items.length;
+  cols=Math.max(2,Math.floor(w/(w<600?94:104)));
+  rows=Math.max(2,Math.floor(h/(w<600?81:87)));
+  if(h>497&&h<610&&w>340)rows=Math.max(7,rows);
+  while(cols*rows<n){if(w/cols>h/rows*1.14)cols++;else rows++}
+  cellW=Math.floor((w-4)/cols);cellH=Math.floor((h-4)/rows);
+  const iconW=Math.min(116,cellW-2),iconH=Math.min(91,cellH-2);
+  desktop.style.setProperty('--slotWidth',iconW+'px');desktop.style.setProperty('--slotHeight',iconH+'px');
+  desktop.style.setProperty('--iconHeight',Math.max(14,Math.min(42,iconH-35))+'px');
+  desktop.style.setProperty('--fileFont',Math.max(9,Math.min(14,Math.floor(iconW/7.55),Math.floor(iconH/5)))+'px');
+  grid=[];spots.clear();
+  for(let c=0;c<cols;c++)for(let r=0;r<rows;r++)grid.push({c,r,x:Math.round((c+.5)*w/cols-iconW/2),y:Math.round((r+.5)*h/rows-iconH/2)});
+  const locate=(el,c,r)=>place(el,nearest(el,Math.round((c+.5)*w/cols-iconW/2),Math.round((r+.5)*h/rows-iconH/2)));
+  for(const el of items){
+   const pref=preferences.get(el.id);if(pref)locate(el,Math.round(pref[0]*(cols-1)),Math.round(pref[1]*(rows-1)))
+  }
+  const right={blackfile:0,lastSession:1,staffIconButton:rows-1,importantNote:rows-2};
+  for(const [key,r] of Object.entries(right)){
+   const el=id(key);if(items.includes(el)&&!spots.has(el))locate(el,cols-1,r)
+  }
+  const spare=grid.filter(s=>!s.owner).sort((a,b)=>{
+   const rank=s=>s.c*rows+s.r+(s.c>0&&s.c<cols-1&&s.r*cellH<h*.23&&cols*rows>=n+3?100:0);
+   return rank(a)-rank(b)
+  });
+  for(const el of items)if(!spots.has(el))place(el,spare.shift())
  }
  function cancelMove(){
   relocating?.classList.remove('iconMoving');relocating=null;
-  desktop.classList.remove('placing');toast.hidden=true;visitor.refresh()
+  desktop.classList.remove('placing');guide.hidden=true;toast.hidden=true;visitor.refresh()
  }
  function beginMove(el){
   relocating=el;el.classList.add('iconMoving');desktop.classList.add('placing');
   report('Укажите новое место. Esc — отмена.');visitor.refresh()
  }
  function cloneShortcut(el){
-  if(desktop.querySelectorAll('[data-shortcut]').length>=12)return report('Нет места для новых ярлыков');
+  if(desktop.querySelectorAll('[data-shortcut]').length>=12||!grid.some(s=>!s.owner))return report('Нет места для новых ярлыков');
   const twin=el.cloneNode(true);twin.removeAttribute('id');twin.dataset.shortcut=String(++copyN);
   twin.onclick=()=>openRecord(twin.dataset.case);
-  twin.classList.remove('chosen');const label=twin.querySelector('span');
-  label.lastChild.textContent='Ярлык '+copyN;
-  desktop.append(twin);selectShortcut(twin);
-  const rect=el.getBoundingClientRect();position(twin,rect.right+5,rect.top);
-  beginMove(twin)
+  twin.classList.remove('chosen');twin.querySelector('span').lastChild.textContent='Ярлык '+copyN;
+  desktop.append(twin);selectShortcut(twin);place(twin,nearest(twin,el.offsetLeft+cellW,el.offsetTop));beginMove(twin)
  }
- function arrange(){
-  cancelMove();
-  for(const el of desktop.querySelectorAll('.placed')){
-   el.classList.remove('placed');el.style.removeProperty('left');el.style.removeProperty('top')
-  }
-  let n=0;
-  for(const el of desktop.querySelectorAll('[data-shortcut]')){
-   const rows=Math.max(1,Math.floor(desktop.clientHeight/(el.offsetHeight+6)));
-   position(el,115+Math.floor(n/rows)*99,7+(n%rows)*(el.offsetHeight+6));n++
+ function arrange(){cancelMove();preferences.clear();saveGrid();layout()}
+ function hint(el,x,y){
+  const cell=nearest(el,x,y);if(!cell)return;
+  guide.hidden=false;guide.style.left=cell.x+'px';guide.style.top=cell.y+'px';return cell
+ }
+ function drop(e){
+  if(!motion||e&&motion.id!==e.pointerId)return;
+  const a=motion;motion=null;
+  if(a.moving){
+   if(e?.type==='pointerup')place(a.el,nearest(a.el,e.clientX-a.dx,e.clientY-a.dy),true);
+   a.ghost.remove();guide.hidden=true;a.el.classList.remove('iconMoving');suppress=performance.now()+360;visitor.refresh()
   }
  }
- addEventListener('resize',()=>{for(const el of desktop.querySelectorAll('.placed'))position(el,el.offsetLeft,el.offsetTop)});
- let motion=null,suppress;
+ new ResizeObserver(()=>{drop();layout()}).observe(desktop);
+ new MutationObserver(()=>{if(!desktop.hidden)layout()}).observe(desktop,{attributes:true,attributeFilter:['hidden']});
  desktop.addEventListener('pointerdown',e=>{
-  if(!inDesk()||e.button!==0||e.target.closest('.fosWindow,#secondPointer'))return;
-  const el=e.target.closest('.personFile[data-case]');
+  if(!inDesk()||!e.isPrimary||e.button!==0||e.target.closest('.fosWindow,#otherWindow'))return;
+  const el=e.target.closest('.personFile,#blackfile');
   if(relocating){
-   position(relocating,e.clientX-relocating.offsetWidth/2,e.clientY-relocating.offsetHeight/2);
+   place(relocating,nearest(relocating,e.clientX-relocating.offsetWidth/2,e.clientY-relocating.offsetHeight/2),true);
    cancelMove();suppress=performance.now()+360;e.preventDefault();e.stopPropagation();return
   }
-  if(!el)return;
+  suppress=0;if(!el)return;
   const r=el.getBoundingClientRect();
   motion={el,dx:e.clientX-r.left,dy:e.clientY-r.top,x:e.clientX,y:e.clientY,id:e.pointerId};
   el.setPointerCapture(e.pointerId)
  },true);
  desktop.addEventListener('pointermove',e=>{
+  if(relocating){hint(relocating,e.clientX-relocating.offsetWidth/2,e.clientY-relocating.offsetHeight/2);return}
   const a=motion;
   if(!a||e.pointerId!==a.id||(!a.moving&&Math.hypot(e.clientX-a.x,e.clientY-a.y)<7))return;
-  if(!a.moving){a.moving=true;a.el.classList.add('iconMoving');visitor.refresh()}
-  position(a.el,e.clientX-a.dx,e.clientY-a.dy)
+  if(!a.moving){
+   a.moving=true;
+   const ghost=node('div','iconGhost');ghost.setAttribute('aria-hidden','true');
+   ghost.append(...Array.from(a.el.children,c=>c.cloneNode(true)));desktop.append(ghost);a.ghost=ghost;
+   a.el.classList.add('iconMoving');visitor.refresh()
+  }
+  const x=e.clientX-a.dx,y=e.clientY-a.dy;
+  a.ghost.style.transform='translate('+x+'px,'+y+'px)';hint(a.el,x,y)
  });
- function drop(e){
-  if(!motion||motion.id!==e.pointerId)return;
-  if(motion.moving){motion.el.classList.remove('iconMoving');suppress=performance.now()+330;visitor.refresh()}
-  motion=null
- }
  for(const evt of ['pointerup','pointercancel','lostpointercapture'])desktop.addEventListener(evt,drop,true);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')drop()});
+ addEventListener('blur',()=>drop());
  desktop.addEventListener('click',e=>{if(e.detail&&suppress>performance.now()){e.preventDefault();e.stopImmediatePropagation();suppress=0}},true);
+ id('importantNote').onclick=()=>openFosApp('urgent','ВАЖНО!! — Блокнот','noteIcon',el=>{
+  const field=node('textarea','memoInput');
+  field.value='О ГОСПОДИ, У НАС Д КЛАСС НА СТАНОК НАМОТАЛО. Я НЕ МОГУ НАПИСАТЬ НА ПЕЙДЖЕР, НАДЕЮСЬ ЭТО КТО-ТО УВИДИТ!!';
+  field.readOnly=true;field.setAttribute('aria-label','ВАЖНО!!');el.append(field);
+  const bottom=node('footer','osStatus','Только чтение');el.append(bottom)
+ });
  const filter=id('staffFilter'),choice=node('button','fosFilter',filter.selectedOptions[0].textContent);
  choice.type='button';choice.id='deptChoice';choice.setAttribute('aria-haspopup','menu');
  filter.hidden=true;filter.after(choice);

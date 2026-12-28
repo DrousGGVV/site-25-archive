@@ -87,7 +87,7 @@ function runReel(now){
  }
  previous=now;
  if(elapsed>=ending){closeReel();return}
- if(rolling)sceneFrame();
+ if(rolling&&!document.hidden&&(cut<0||Math.floor(elapsed*30)!==lastPaint)){lastPaint=Math.floor(elapsed*30);sceneFrame()}
  cinemaId=requestAnimationFrame(runReel)
 }
 
@@ -95,7 +95,7 @@ function showDeck(){
  reel.classList.add('controls');clearTimeout(deckTimer);
  if(rolling)deckTimer=setTimeout(()=>reel.classList.remove('controls'),1850)
 }
-let osdTimer,draggingTape=false;
+let osdTimer,draggingTape=false,lastPaint=-1;
 function tapeIndicator(label){
  clearTimeout(osdTimer);by('tapeState').textContent=label;
  reel.classList.add('indicate');

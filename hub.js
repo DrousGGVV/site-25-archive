@@ -65,7 +65,7 @@ menu.onclick=()=>menu.hidden=true;
 all('[data-open]').forEach(b=>b.onclick=()=>openWin(by(b.dataset.open)));
 $('#reset').onclick=()=>{reset();center();intro()};
 $('#help').onclick=()=>notice('Вход в архив','Терминал SITE-25 / SB-04<br>Код доступа &nbsp; <b>5595</b>');
-$('#about').onclick=()=>notice('О программе','<b>FOS 13.6</b><br>Site 25, архив Фонда SCP<br><br>Художественная имитация терминала. Вход не требует личных данных.<br><br>ОС Фонда из <a href="https://scp-wiki.wikidot.com/scp-2242" target="_blank" rel="noopener noreferrer">SCP-2242</a>, Dillinger PhD. <a href="https://scp-wiki.wikidot.com/glossary-of-terms" target="_blank" rel="noopener noreferrer">SCiPNET</a> — сеть Фонда.<br><br><a href="https://commons.wikimedia.org/wiki/File:SCP_Foundation_logo.svg" target="_blank" rel="noopener noreferrer">Логотип SCP</a> — ZiYueCommentary, TilmannR. Цвет инвертирован. <a href="https://commons.wikimedia.org/wiki/File:SCP_Foundation_(emblem).svg" target="_blank" rel="noopener noreferrer">Эмблема</a> — far2, Aelanna и участники Wikimedia Commons. <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>.<br>Звуки: ArtificiallyInspired, VoiceBosch, Universfield, SoundEffectsFactory, Sanderboah, Helamangile, Freesound Community.<br><br><a href="credits17.html?v=23" target="_blank" rel="noopener noreferrer">Кинохроника и материалы кассеты</a>');
+$('#about').onclick=()=>notice('О программе','<b>FOS 13.6</b><br>Site 25, архив Фонда SCP<br><br>Художественная имитация терминала. Вход не требует личных данных.<br><br>ОС Фонда из <a href="https://scp-wiki.wikidot.com/scp-2242" target="_blank" rel="noopener noreferrer">SCP-2242</a>, Dillinger PhD. <a href="https://scp-wiki.wikidot.com/glossary-of-terms" target="_blank" rel="noopener noreferrer">SCiPNET</a> — сеть Фонда.<br><br><a href="https://commons.wikimedia.org/wiki/File:SCP_Foundation_logo.svg" target="_blank" rel="noopener noreferrer">Логотип SCP</a> — ZiYueCommentary, TilmannR. Цвет инвертирован. <a href="https://commons.wikimedia.org/wiki/File:SCP_Foundation_(emblem).svg" target="_blank" rel="noopener noreferrer">Эмблема</a> — far2, Aelanna и участники Wikimedia Commons. <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>.<br>Звуки: ArtificiallyInspired, VoiceBosch, Universfield, SoundEffectsFactory, Sanderboah, Helamangile, Freesound Community.<br><br><a href="credits17.html?v=26" target="_blank" rel="noopener noreferrer">Кинохроника и материалы кассеты</a>');
 $('dialog .close').onclick=()=>box.close();
 async function fullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notice('Полноэкранный режим','В этом браузере можно открыть файл в отдельном окне и нажать F11.')}}
 $('#expand').onclick=$('#fs2').onclick=fullscreen;
@@ -74,6 +74,8 @@ pin.oninput=()=>pin.value=pin.value.replace(/[^0-9]/g,'').slice(0,4);
 pin.onfocus=()=>pin.select();
 
 const wall=by('wall'),look=by('look'),eye=by('eyes'),decision=by('decision'),haunt=by('haunt'),yes=by('yes'),rail=by('rail'),tape=by('tape'),tc=tape.getContext('2d'),meter=by('meter');
+const handheld=matchMedia('(pointer:coarse)').matches||Math.min(innerWidth,innerHeight)<590;
+document.body.classList.toggle('handheld',handheld);
 let slow=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp=n=>Math.min(1,Math.max(0,n)),curve=x=>clamp(x)**2*(3-2*clamp(x)),ease=(t,a,b)=>curve((t-a)/(b-a));
 const easeOut='steps(4)';
@@ -203,7 +205,7 @@ function buildWindows(){
  }
 }
 function flight(t){
- const tick=Math.floor(t*48);
+ const tick=Math.floor(t*(handheld?24:48));
  if(tick===previousTick)return;
  previousTick=tick;
  const text=initial+'****'+(t>.48?'\n\nsb-04> open archive':'')+(t>1.17?'\nSCiPNET   /archive':'');
@@ -218,7 +220,7 @@ function flight(t){
    w.hidden=tab.hidden=false;w.classList.add('active');tab.classList.add('pressed');
    if((screen||preview)&&!slow&&cam.paused){cam.currentTime=0;cam.play().catch(()=>{})}
   }
-  if(clock)clock.textContent='03:17:'+Math.floor(37+t);
+  if(clock){const value='03:17:'+Math.floor(37+t);if(clock.textContent!==value)clock.textContent=value}
   if(screen){
    if(t>=4.07&&!screen.classList.contains('redirected')){
     screen.classList.add('redirected');
@@ -291,7 +293,13 @@ const fx=(()=>{
  }
  function kill(){
   serial++;audioClock=false;
-  for(const {src,g} of playing){let a=g.gain,t=ac.currentTime;a.cancelScheduledValues(t);a.setValueAtTime(a.value,t);a.linearRampToValueAtTime(0,t+.009);src.stop(t+.012)}
+  const t=ac?.currentTime||0;
+  for(const {src,g} of playing){
+   const a=g.gain,level=a.value;
+   try{a.cancelAndHoldAtTime(t)}
+   catch{a.cancelScheduledValues(t);a.setValueAtTime(level,t)}
+   a.linearRampToValueAtTime(0,t+.012);src.stop(t+.016)
+  }
   playing.clear()
  }
  function login(){
@@ -407,7 +415,7 @@ function scribble(t){
  const frame=Math.floor(15*t),W=innerWidth,H=innerHeight;
  if(lastInk===frame)return;
  lastInk=frame;
- const dpi=Math.min(2,devicePixelRatio,1900/W);
+ const dpi=Math.min(handheld?1.25:2,devicePixelRatio,1900/W,1600/H);
  if(ink.width!==Math.round(W*dpi)||ink.height!==Math.round(H*dpi)){ink.width=Math.round(W*dpi);ink.height=Math.round(H*dpi)}
  const ctx=chalk;
  ctx.setTransform(dpi,0,0,dpi,0,0);ctx.clearRect(0,0,W,H);

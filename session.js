@@ -163,7 +163,7 @@ function restoreDesktop(){
  aim({clientX:r.left+r.width/2,clientY:r.top+22});
 }
 function showWorkspace(restart=false){
- warmReel();
+ if(!handheld)warmReel();
  cancelScene();if(restart)fx.cue();
  doc.hidden=film.hidden=decision.hidden=by('logoffFile').hidden=true;menu.hidden=true;cam.pause();eye.pause();
  workspace.hidden=bar.hidden=by('logoff').hidden=false;dock();
@@ -172,7 +172,10 @@ function showWorkspace(restart=false){
  const watch=now=>{
   if(phase!=='workspace')return;
   const frame=slow?0:Math.floor(now/94);
-  if(frame!==lastDraw){drawWatcher(frame);lastDraw=frame}
+  if(frame!==lastDraw&&!document.hidden){
+   lastDraw=frame;
+   if(!workspace.querySelector('.fosWindow.maximized:not([hidden])')&&!(smallReader.matches&&workspace.querySelector('.fosWindow:not([hidden])')))drawWatcher(frame)
+  }
   if(!slow)watchId=requestAnimationFrame(watch)
  };
  watch(performance.now())

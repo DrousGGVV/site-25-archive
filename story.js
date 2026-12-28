@@ -42,13 +42,15 @@ const visitor=(()=>{
  async function visit(){
   unschedule();
   if(current||!canVisit())return;
-  const first=!visited;
+  let first=!visited;
+  let untilGame=2+Math.floor(Math.random()*4);
   const cursor=document.createElement('button'),win=document.createElement('div');
   const job=current={cursor,win,controller:new AbortController()};
   const signal=job.controller.signal;
   let frame,pending;
   function clearMotion(){cancelAnimationFrame(frame);clearTimeout(pending)}
-  signal.addEventListener('abort',clearMotion);
+  function releaseActivity(){job.cleanup?.();job.cleanup=null}
+  signal.addEventListener('abort',()=>{clearMotion();releaseActivity()},{once:true});
   function done(){if(current===job){visited=true;stop();schedule()}}
   function caught(e){
    e.preventDefault();e.stopPropagation();
@@ -67,7 +69,6 @@ const visitor=(()=>{
   win.id='otherWindow';win.hidden=true;win.setAttribute('aria-hidden','true');
   win.innerHTML='<header>'+icon('doc')+'<strong></strong><i>×</i></header><main></main><footer></footer>';
   const main=win.querySelector('main'),footer=win.querySelector('footer'),title=win.querySelector('strong');
-  win.querySelector('header i').onclick=depart;
   const pos={x:rand(.32,.75)*innerWidth,y:rand(.31,.67)*workspace.clientHeight};
   const move=(x,y)=>{pos.x=x;pos.y=y;cursor.style.transform='translate3d('+Math.round(x-15)+'px,'+Math.round(y-13)+'px,0)'};
   move(pos.x,pos.y);workspace.append(win);document.body.append(cursor);
@@ -128,15 +129,26 @@ const visitor=(()=>{
    const parts=[...sheet.querySelectorAll('.exhibits>.extract')].filter(el=>el.querySelector('p')?.textContent.length>25);
    return {el,source,sheet,person,code,parts,photo:sheet.querySelector('.scan img'),dept:source.dataset.dept,position:fields['Должность']};
   });
+  // Keep the same pointer and its coordinates through the entire desktop session.
+  while(canVisit()&&!signal.aborted&&!job.departing){
+   await activity();first=false;
+   if(signal.aborted||job.departing)return;
+   await pause(470,1650)
+  }
+  async function activity(){
+  win.querySelector('header i').onclick=depart;
+  win.querySelector('header svg').outerHTML=icon('doc');
   const notes=['alone','whose','why','rewrite','draft'];
   const drawings=['eye','tally','house'];
-  const actions=['read','attachment','search','department','sort','portraits','zoom','cctv','hesitate','card','copies','move','look','properties',...notes,...drawings,'calendar','findName','inbox','rename','compare','terminal'];
+  const extra=['disk','urgent','mirrorText','ledger','fileFind','spool','checksum','radio','eraseCode','dirWalk','contact','surname','shred','tabRead','clipbook','count','times','recent','labels','archive','index','path','queue','browse','paper'];
+  const actions=['read','attachment','search','department','sort','portraits','zoom','cctv','hesitate','card','copies','move','look','properties',...notes,...drawings,'calendar','findName','inbox','rename','compare','terminal',...extra];
   if(!bag.length)bag=actions.slice();
   const group=k=>notes.includes(k)?'note':drawings.includes(k)?'paint':k;
   let choices=bag.filter(k=>group(k)!==group(lastAction));
   if(!choices.length)choices=bag;
   const writing=choices.filter(k=>notes.includes(k));
-  const task=pick(first&&writing.length&&Math.random()<.62?writing:choices);
+  const task=untilGame--<=0&&choices.includes('disk')?'disk':pick(first&&writing.length&&Math.random()<.53?writing:choices);
+  if(task==='disk')untilGame=24+Math.floor(Math.random()*24);
   bag.splice(bag.indexOf(task),1);lastAction=task;win.dataset.activity=task;
   const pool=records.filter(r=>{
    if(task==='attachment')return r.parts.length;
@@ -151,24 +163,28 @@ const visitor=(()=>{
   const fromList=staff.offsetWidth&&['department','sort','portraits','search','card','findName','compare'].includes(task);
   job.origin=task==='cctv'||task==='hesitate'?blackFile:fromList?staff:key;
   const app=group(task);
-  if(app==='note'||app==='paint'){
-   const shortcut=document.querySelector('#fastLaunch [data-launch="'+app+'"]');
+  if(app==='note'||app==='paint'||task==='disk'){
+   const shortcut=document.querySelector('#fastLaunch [data-launch="'+(task==='disk'?'paint':app)+'"]');
    job.origin=shortcut?.offsetWidth?shortcut:by('start')
   }
   if(task==='calendar')job.origin=by('clock');
-  if(task==='terminal'||task==='inbox')job.origin=by('start');
+  if(task==='urgent')job.origin=by('importantNote');
+  if(['terminal','inbox','spool','radio','shred','dirWalk','recent','queue','times','clipbook'].includes(task))job.origin=by('start');
   const room=workspace.clientWidth,high=workspace.clientHeight;
   const freeX=Math.max(12,room-355),freeY=Math.max(12,high-246);
   win.style.left=Math.round(freeX*rand(.24,.84))+'px';
   win.style.top=Math.round(freeY*rand(.21,.76))+'px';
   async function finish(){
    if(!win.hidden){await go(win.querySelector('header i'));await pause(170,405);win.hidden=true}
-   return depart()
+   releaseActivity();job.origin.classList.remove('otherSelected');
+   cursor.classList.remove('writing');main.replaceChildren();
+   if(Math.random()<.4){await go(workspace,rand(.25,.78),rand(.27,.75));await pause(210,690)}
   }
   async function depart(){
    if(signal.aborted||job.departing)return;
    job.departing=true;
    clearMotion();
+   releaseActivity();
    win.hidden=true;
    main.querySelector('video')?.pause();
    job.origin.classList.remove('otherSelected');
@@ -255,7 +271,7 @@ const visitor=(()=>{
    };
    const update=new MutationObserver(change);
    update.observe(type,{childList:true});
-   signal.addEventListener('abort',()=>update.disconnect(),{once:true});
+   job.cleanup=()=>update.disconnect();
    await go(paper,.24,.25);await pause(290,640);cursor.classList.add('writing');
    await go(paper,rand(.43,.69),rand(.35,.61),rand(210,440));await pause(405,1090);
    if(task==='alone'){
@@ -395,6 +411,144 @@ const visitor=(()=>{
    }
    return finish()
   }
+  // Everything below lives in the visitor's private window. Never modify real notes,
+  // send messages or inspect files selected by the user.
+  async function otherActivity(){
+   const site=source.dataset.site||'Site 25',id=code||site;
+   const labels=source.dataset.labels.split('|').filter(Boolean);
+   const fields=[...sheet.querySelectorAll('#sheet1 dt')].map(e=>[e.textContent.trim(),e.nextElementSibling.textContent.trim()]);
+   const pages=[...sheet.querySelectorAll('#sections .sheet')];
+   const attachments=[...sheet.querySelectorAll('.exhibits>*')].map(e=>e.dataset.name).filter(Boolean);
+   const reading=async lines=>{
+    main.className='reading';const paper=piece('p',main);
+    for(const text of lines)piece('div',paper,'',text);
+    await go(paper,.28,.23);await pause(710,1380);
+    main.scrollTop=main.scrollHeight;await go(main,.59,.63);await pause(1130,1960)
+   };
+   const rows=async(items,icon='doc',n=Math.floor(Math.random()*items.length))=>{
+    const list=items.map(s=>line(s,icon));await pause(330,820);
+    await inspect(list[n]);return n
+   };
+   const type=async (label,word)=>{
+    const field=piece('div',main,'query',label);
+    await go(field);await pause(190,490);await printTo(field,word);await pause(570,1030);return field
+   };
+   const scan=async (n)=>{
+    show(labels[n]||name,name);
+    const para=pages[n]?.querySelectorAll('p')||[];
+    const extract=[...para].map(p=>p.textContent.trim()).filter(Boolean);
+    await reading(extract.length?[pick(extract).slice(0,390)]:[name,dept,record.position||'',id]);
+   };
+   const short=name.trim().split(/\s+/).at(-1);
+   const stamp=by('clock').textContent.trim();
+   if(task==='urgent'){
+    show('ВАЖНО!! — Блокнот','Только чтение');toolIcon('noteIcon');
+    await reading(['О ГОСПОДИ, У НАС Д КЛАСС НА СТАНОК НАМОТАЛО.','Я НЕ МОГУ НАПИСАТЬ НА ПЕЙДЖЕР, НАДЕЮСЬ ЭТО КТО-ТО УВИДИТ!!']);
+    await pause(730,1490);show('Пейджер','Исходящие');toolIcon('mail16');
+    await type('Кому:  ',pick(['СБ','Дежурный','Медпункт']));line('Нет связи','pc');await pause(940,1830)
+   }else if(task==='mirrorText'||task==='eraseCode'||task==='paper'){
+    show('Безымянный — Блокнот','Изменён');toolIcon('noteIcon');main.className='visitNote';
+    piece('div',main,'visitMenu','Файл     Правка     Поиск     Справка');
+    const page=piece('div',main,'visitPaper'),txt=piece('span',page,'visitText');
+    piece('i',page,'visitCaret');cursor.classList.add('writing');await go(page,.26,.23);
+    const word=task==='mirrorText'?pick(['Я один','Чей?','Зачем','Кто здесь','Это я?']):task==='eraseCode'?id:pick(['Перезвони','Я ещё здесь','Уже поздно?','Чья смена?','Ты тоже видишь?','Уходи','Здесь тихо','Где все?']);
+    await printTo(txt,word);await pause(1160,1780);
+    if(task==='mirrorText'){await printTo(txt,'\n'+[...word].reverse().join(''));await pause(1460,2000)}
+    else if(task==='eraseCode'){await eraseLetters(txt,word.length);await printTo(txt,short+'?');await pause(700,1730)}
+    else{await go(page,.59,.49);await pause(430,970);await eraseLetters(txt,word.length)}
+   }else if(task==='spool'||task==='queue'){
+    const doc=pick(labels);
+    if(task==='spool'){
+     show('Печать',name);await rows([doc,'Все страницы','Выделенный фрагмент'],'doc',0);
+     await inspect(line('Печать','pc'))
+    }
+    show('Очередь печати','Принтер 01');toolIcon('pc');
+    const row=line(doc+'   —   ожидает','doc');line(name,'doc');await inspect(row);
+    const action=pick(['Приостановить','Отменить печать']);
+    await inspect(line(action,'pc'));row.classList.remove('on');row.textContent=action==='Приостановить'?'Приостановлено':'Удаление…';
+    await pause(860,1650);if(action!=='Приостановить'){row.remove();await pause(620,880)}
+   }else if(task==='disk'){
+    show('Безымянный — Paint','Готово');
+    const dos=line('DOOM','dos');await inspect(dos);
+    show('DOOM (1993) — Paint','Автоигра');toolIcon('dos');
+    main.className='visitGame';
+    const player=document.createElement('iframe');
+    player.tabIndex=-1;player.title='Автоигра';player.src='play26.html?v=26';
+    player.onload=()=>{
+     if(!player.isConnected||signal.aborted||job.departing)return;
+     player.contentWindow.postMessage({type:'boot',files:'shareware',auto:true,visitor:true},location.origin)
+    };
+    main.append(player);
+    job.cleanup=()=>{player.onload=null;player.remove()};
+    await go(main,.54,.67);await pause(2250,3400);
+    for(let i=0;i<8;i++){
+     await go(main,rand(.29,.72),rand(.29,.56),rand(190,490));await pause(650,1380)
+    }
+   }else if(task==='dirWalk'||task==='checksum'){
+    show('Командная строка FOS',task==='disk'?'Дисковод A:':site);toolIcon('dos');main.className='reading readout';
+    const prompt=piece('p',main,'','C:\\FOS>');await go(main,.31,.2);
+    const cmd=async(command,out)=>{await printTo(prompt,command);await pause(380,690);prompt.append('\n'+out+'\n');main.scrollTop=main.scrollHeight;await pause(930,1490)};
+    if(task==='dirWalk'){await cmd('cd ..','C:\\>');await cmd('tree /a','+---FOS\n+---PERSONAL\n|   +---PHOTO\n|   +---TEMP\n\\---BACKUP');await cmd('dir BACKUP','Доступ запрещён.')}
+    else{await cmd('verify on','C:\\FOS>');await cmd('fc LIST.TXT LIST.BAK','Сравнение файлов LIST.TXT и LIST.BAK\n***** LIST.TXT\n'+name+'\n***** LIST.BAK\n*****')}
+   }else if(task==='contact'||task==='radio'){
+    show(task==='radio'?'Журнал связи':'Адресная книга',site);toolIcon('mail16');
+    if(task==='radio'){
+     const n=await rows(['Пост 01','Пост 02','Дежурная часть'],'pc');
+     show(['Пост 01','Пост 02','Дежурная часть'][n],'Последний сеанс');
+     await reading([stamp,'Вызов…','Нет ответа.'])
+    }else{
+     await rows(records.map(e=>e.person),'doc',records.indexOf(record));show(name,dept);
+     await inspect(line('Создать сообщение','mail16'));
+     show('Новое сообщение','Черновики');line(name,'doc');
+     await type('Тема:  ',pick(['Где вы?','Смена','Срочно','Вчера']));await go(main,.42,.71);await pause(800,1550)
+    }
+   }else if(task==='times'||task==='ledger'){
+    show('Журнал доступа',site);const i=await rows(task==='times'?['За сегодня','За неделю','За месяц']:['Вход','Выход','Отказ'],'folder');
+    show('Журнал доступа',stamp);const n=await rows(records.map(r=>r.person),'doc');
+    const r=records[n];show(r.person,site);await reading([r.code||r.dept,task==='times'?['За сегодня','За неделю','За месяц'][i]:['Вход','Выход','Отказ'][i],'Последняя запись',stamp])
+   }else if(task==='shred'||task==='clipbook'){
+    show(task==='shred'?'Корзина':'Просмотр буфера обмена','Сеанс СБ-04');
+    if(task==='shred'){
+     await rows(['Черновик.txt','Список.bak','Новый документ.txt']);
+     await inspect(line('Восстановить','folder'));await pause(650,1200);footer.textContent='Исходная папка не найдена';await pause(990,1440)
+    }else{
+     await reading([short,id]);await inspect(line('Вставить в блокнот','noteIcon'));show('Безымянный — Блокнот','Стр. 1');
+     toolIcon('noteIcon');await reading([short,id,'','?'])
+    }
+   }else if(task==='surname'||task==='fileFind'||task==='index'){
+    const term=task==='index'?name.charAt(0):task==='surname'?short:pick(labels);
+    show(task==='fileFind'?'Поиск файлов':'Управление персоналом','Найти');toolIcon('folder');
+    await type('Найти:  ',term.slice(0,24));
+    if(task==='fileFind'){await inspect(line(term+'.txt','doc'));await scan(labels.indexOf(term))}
+    else{
+     const found=records.filter(r=>r.person.includes(term));footer.textContent='Найдено: '+found.length;
+     await rows(found.map(r=>r.person),'doc',found.indexOf(record));await detail()
+    }
+   }else if(task==='recent'||task==='path'||task==='archive'){
+    show(task==='recent'?'Документы':'Проводник','C:\\FOS');toolIcon('folder');
+    if(task==='path')for(const dir of ['PERSONAL',site,dept]){await inspect(line(dir,'folder'));show(dir,'Папка')}
+    if(task==='archive'){await inspect(line('Архив','folder'));show('Архив',site)}
+    await rows(records.map(r=>r.person),'folder',records.indexOf(record));
+    show(name,dept);const n=await rows(labels);await scan(n)
+   }else if(task==='labels'||task==='count'){
+    show(name,'Свойства');const list=task==='count'?attachments:labels;
+    await inspect(line(task==='count'?'Вложения':'Разделы','folder'));
+    show(name,'Объектов: '+list.length);
+    if(list.length){
+     const n=await rows(list);
+     if(task==='labels')await scan(n);
+     else{await go(footer);await pause(790,1210)}
+    }else await reading(['Папка пуста.'])
+   }else if(task==='tabRead'){
+    show(name,'Карточка сотрудника');
+    if(fields.length){const n=await rows(fields.map(f=>f[0]),'doc');show(fields[n][0],name);await reading([fields[n][1]])}
+    else await detail()
+   }else{
+    show(name,dept);const n=await rows(labels);await scan(n);
+    if(labels.length>1){await go(footer);await scan((n+1)%labels.length)}
+   }
+   return finish()
+  }
   const roster=()=>records.map(r=>line(r.person,'doc'));
   const detail=async()=>{
    show(name,dept);
@@ -413,6 +567,7 @@ const visitor=(()=>{
   if(job.origin.closest('#bar'))job.origin.classList.remove('otherSelected');
   if(app==='note')return writeNote();
   if(app==='paint')return drawNote();
+  if(extra.includes(task))return otherActivity();
   if(['calendar','findName','inbox','rename','compare','terminal'].includes(task))return explore();
   if(task==='hesitate'){
    await pause(1450,2350);await go(blackFile,.48,.84,310);await pause(800,1370);
@@ -426,7 +581,7 @@ const visitor=(()=>{
    main.className='cameraReplay';
    const movie=document.createElement('video');movie.muted=true;movie.playsInline=true;
    movie.src=cam.src;movie.poster=cam.poster;
-   main.append(movie);signal.addEventListener('abort',()=>movie.pause(),{once:true});
+   main.append(movie);job.cleanup=()=>{movie.pause();movie.removeAttribute('src');movie.load()};
    movie.play().catch(()=>{});
    await go(main,rand(.20,.61),.3);await pause(1000,1640);
    await go(main,rand(.25,.78),.65);await pause(690,1440);
@@ -556,6 +711,7 @@ const visitor=(()=>{
    await pause(420,820);await go(main,.3,.38);await pause(850,1700)
   }
   return finish()
+  }
  }
  const obs=new MutationObserver(refresh);
  obs.observe(workspace,{childList:true,attributes:true,subtree:true,attributeFilter:['hidden']});
@@ -593,11 +749,15 @@ const syncPicture=(()=>{
   const step=Math.floor(t*18),burst=Math.max(0,Math.min(1,amount)),key=phase+':'+step+':'+Math.round(burst*6);
   if(last===key&&target===surface)return;
   last=key;
-  if(!patterns.length)prepare();
+  if(!handheld&&!patterns.length)prepare();
   if(target!==surface){target?.classList.remove('tracking');target=surface;target.classList.add('tracking')}
   const strength=Math.min(innerWidth,1250)*.023*burst;
-  map.setAttribute('href',patterns[step%patterns.length]);
-  width.setAttribute('scale',(2.4+strength).toFixed(2));
+  if(handheld){
+   surface.style.setProperty('--slip',Math.round((step%2?1:-1)*strength*.55)+'px');
+  }else{
+   map.setAttribute('href',patterns[step%patterns.length]);
+   width.setAttribute('scale',(2.4+strength).toFixed(2));
+  }
   surface.style.setProperty('--gain',(1-[0,.026,.008,.012,.034,.01][step%6]-burst*.125).toFixed(3));
  }
 })();
