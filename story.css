@@ -38,18 +38,22 @@ body[data-phase=answer]:has(#answer:not([hidden])) #skipIntro{display:flex}
 .erase{display:block;background:#f5f4ed;width:5.2em;height:.69em;margin-top:.18em;transform:skewX(-3deg) rotate(-1deg);clip-path:polygon(0 1%,99% 3%,100% 89%,96% 87%,95% 96%,2% 94%)}
 #reel #wordFrame.died .erase{width:3.85em}
 #reel #wordFrame.therefore{font-size:min(9vw,7.6vh);transform:rotate(-2deg)}
-#reel[data-bg=witness] #cassette{object-fit:contain;transform:translateY(-9%);background:black}
-#reel #wordFrame.finalWords{justify-content:flex-start;top:60%;padding:0 2vw;font-size:min(6.25vw,6.65vh);line-height:1.21;transform:rotate(-1deg)}
-#reel[data-bg=black] #cassette{visibility:hidden}
+#reel #wordFrame.finalWords{justify-content:center;top:0;padding:0 2vw 5vh;font-size:min(6.25vw,6.65vh);line-height:1.21;transform:rotate(-1deg)}
+#reel:is([data-bg=black],[data-bg=leader]) #cassette{visibility:hidden}
+#reel[data-bg=leader] .footage{background:#010203}
+#reel[data-bg=leader] #texture{opacity:.085}
+#reel[data-bg=leader]:not(.paused):not(.indicate) .tapeOSD{visibility:hidden}
+body[data-phase=reel]:has(#reel:is([data-bg=black],[data-bg=leader]):not(.paused,.controls)) #sound:not(:focus-visible){opacity:0;pointer-events:none}
+#reel[data-bg=leader]:not(.paused,.controls) .deck:not(:has(:focus-visible)){opacity:0;pointer-events:none}
 @media(max-aspect-ratio:3/4){
  #reel #wordFrame.names{padding-bottom:19vh;font-size:8vw}
  #reel #wordFrame:is(.origin,.oath,.platform,.patrol,.living,.soon,.died,.missing,.spectre,.afraid){padding-bottom:19vh}
  #stills{inset:13% 0 23%}
  #stills img{height:min(46vh,76vw)}
- #reel #wordFrame.finalWords{top:56%;font-size:6.42vw;line-height:1.33}
+ #reel #wordFrame.finalWords{font-size:6.42vw;line-height:1.33}
  #reel #wordFrame.erased{background:#0007}
 }
-@media(max-height:420px){#reel #wordFrame.names{padding-bottom:55px}#reel #wordFrame.finalWords{top:56%}}
+@media(max-height:420px){#reel #wordFrame.names{padding-bottom:55px}}
 #rasl{--slot:5}#armas{--slot:6}
 #case:is([data-profile=armas],[data-profile=rasl]) .openLog{display:inline;text-align:left;font:inherit;white-space:normal;line-height:inherit;min-height:0}
 #case:is([data-profile=armas],[data-profile=rasl]) .files button{cursor:pointer;gap:4px}

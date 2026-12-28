@@ -93,7 +93,7 @@ function openPerson(person){
  w.task.dataset.initial=name[0];
  // Reuse the full reader in an isolated document so tabs, zoom and scroll stay independent.
  frame.fos={key,source:by('case-'+key),reader:baseCase,dialog:baseExhibit,symbols:$('body>svg'),fx,activate:()=>activate(w),close:()=>dismiss(w,true),fullscreen};
- frame.src='panel.html?v=22';el.append(frame);
+ frame.src='panel.html?v=23';el.append(frame);
 }
 function pick(item){
  selected=item;

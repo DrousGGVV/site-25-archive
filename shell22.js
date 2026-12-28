@@ -89,10 +89,11 @@
  },true);
  document.addEventListener('dragstart',e=>{if(inFOS()&&e.target.closest('img,a,svg,.personFile,canvas'))e.preventDefault()});
  function isText(el){return el?.matches('textarea,input:not([type=checkbox],[type=range],[type=file])')}
+ let useCopyEvent=false;
  async function copyText(s){
   if(!s)return false;
-  try{await navigator.clipboard.writeText(s);report('Скопировано');return true}
-  catch{report('Копирование недоступно. Нажмите Ctrl+C.');return false}
+  try{await navigator.clipboard.writeText(s);useCopyEvent=false;report('Скопировано');return true}
+  catch{useCopyEvent=true;report('Копирование недоступно. Нажмите Ctrl+C.');return false}
  }
  function editRows(el){
   const start=el.selectionStart,end=el.selectionEnd,text=el.value.slice(start,end),writable=!el.readOnly&&!el.disabled;
@@ -116,18 +117,111 @@
   ]
  }
  function textBlock(el){
-  return el.closest('.extract,.sheet,.recordText,.memo,.dataGroup,#terminal,#staffDetail,#catalog,#msg,.noticeBody')
+  return el.closest('.extract,.sheet,.recordText,.memo,.dataGroup,#terminal,.staffMeta,#staffDetail,.idLabel,#catalog,#msg,.noticeBody')
+ }
+ // Keep document selection out of the system Selection object. Browser mini menus
+ // can open on mouse-up even if the contextmenu event was cancelled.
+ const manual=!!(CSS.highlights&&window.Highlight&&(document.caretPositionFromPoint||document.caretRangeFromPoint));
+ let marked,dragText,holdText;
+ function endDrag(){clearTimeout(holdText);dragText=null}
+ function clearMark(){
+  marked=null;endDrag();
+  if(manual)CSS.highlights.delete('fos-text')
+ }
+ function mark(area,range,whole=false){
+  if(range.collapsed){marked=null;CSS.highlights.delete('fos-text');return}
+  marked={area,range,whole};
+  CSS.highlights.set('fos-text',new Highlight(range))
+ }
+ function selectedText(){
+  if(!manual)return window.getSelection().toString();
+  if(!marked||!marked.area.isConnected||!marked.area.getClientRects().length)return '';
+  if(marked.whole)return marked.area.innerText;
+  const fragment=marked.range.cloneContents();
+  fragment.querySelectorAll('[hidden],script,style').forEach(el=>el.remove());
+  for(const el of fragment.querySelectorAll('p,br,dd,dt,legend,tr,h1,h2,li,div'))el.after('\n');
+  for(const el of fragment.querySelectorAll('td,th'))el.after('\t');
+  return fragment.textContent.replace(/\n{3,}/g,'\n\n').replace(/^\n+|[\t\n]+$/g,'')
  }
  function selectBlock(el){
-  const range=document.createRange(),selection=window.getSelection();
-  range.selectNodeContents(el);selection.removeAllRanges();selection.addRange(range)
+  const r=document.createRange();r.selectNodeContents(el);
+  if(manual)return mark(el,r,true);
+  const s=window.getSelection();s.removeAllRanges();s.addRange(r)
+ }
+ function caret(area,x,y){
+  const b=area.getBoundingClientRect();
+  x=Math.max(b.left+1,Math.min(x,b.right-1));y=Math.max(b.top+1,Math.min(y,b.bottom-1));
+  const p=document.caretPositionFromPoint?.(x,y);
+  let r;
+  if(p){r=document.createRange();r.setStart(p.offsetNode,p.offset);r.collapse(true)}
+  else r=document.caretRangeFromPoint?.(x,y);
+  if(r&&area.contains(r.startContainer))return r;
+ }
+ function markWord(area,x,y){
+  const r=caret(area,x,y),n=r?.startContainer;
+  if(n?.nodeType!==Node.TEXT_NODE)return;
+  for(const m of n.data.matchAll(/[\p{L}\p{M}\p{N}_-]+/gu)){
+   const end=m.index+m[0].length;
+   if(m.index<=r.startOffset&&r.startOffset<=end){
+    r.setStart(n,m.index);r.setEnd(n,end);mark(area,r);return
+   }
+  }
+ }
+ if(manual){
+  root.classList.add('fosSelection');
+  document.addEventListener('selectstart',e=>{
+   if(inFOS()&&!e.target.closest?.('input,textarea,[contenteditable=true]'))e.preventDefault()
+  });
+  document.addEventListener('pointerdown',e=>{
+   if(!e.isPrimary||popup.contains(e.target))return;
+   if(e.button===2&&marked&&[...marked.range.getClientRects()].some(r=>
+    e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom))return;
+   clearMark();
+   if(!inFOS()||e.button!==0||e.target.closest('button,a,input,textarea,select,summary,.title'))return;
+   const area=textBlock(e.target);if(!area)return;
+   const anchor=caret(area,e.clientX,e.clientY);if(!anchor)return;
+   dragText={area,anchor,pointer:e.pointerId,x:e.clientX,y:e.clientY};
+   if(e.pointerType==='touch')holdText=setTimeout(()=>{
+    if(!dragText||!area.isConnected||!popup.hidden)return;
+    markWord(area,e.clientX,e.clientY);
+    openPopup(contextRows(e.target),e.clientX,e.clientY+14)
+   },510)
+  },true);
+  document.addEventListener('pointermove',e=>{
+   if(!dragText||dragText.pointer!==e.pointerId||!(e.buttons&1))return;
+   const {area,anchor,x,y}=dragText;
+   if(e.pointerType==='touch'){
+    if(Math.hypot(e.clientX-x,e.clientY-y)>9)endDrag();
+    return
+   }
+   if(Math.hypot(e.clientX-x,e.clientY-y)<3&&!marked)return;
+   const end=caret(area,e.clientX,e.clientY);if(!end)return;
+   const [a,b]=anchor.compareBoundaryPoints(Range.START_TO_START,end)<=0?[anchor,end]:[end,anchor];
+   const range=a.cloneRange();range.setEnd(b.startContainer,b.startOffset);
+   mark(area,range)
+  },true);
+  for(const type of ['pointerup','pointercancel'])document.addEventListener(type,endDrag,true);
+  document.addEventListener('click',e=>{
+   if(!inFOS()||e.detail<2||e.target.closest('a,button,input,textarea,.osMenu'))return;
+   const area=textBlock(e.target);if(!area)return;
+   if(e.detail===2)markWord(area,e.clientX,e.clientY);
+   else selectBlock(e.target.closest('dd,dt,p,li,h1,h2')||area)
+  });
+  document.addEventListener('copy',e=>{
+   if(!inFOS()||isText(e.target)||!e.clipboardData)return;
+   const s=selectedText();if(!s)return;
+   e.clipboardData.setData('text/plain',s);e.preventDefault()
+  });
+  document.addEventListener('close',clearMark,true);
+  new MutationObserver(clearMark).observe(root,{attributes:true,attributeFilter:['data-phase']});
+  addEventListener('blur',endDrag)
  }
  function contextRows(el,x,y){
   if(isText(el))return editRows(el);
   const paint=el.closest('#paintWindow');if(paint?.editMenu)return paint.editMenu();
   const link=el.closest('a[href]');
   if(link)return [['Открыть ссылку',()=>link.click()],['Копировать адрес',()=>copyText(link.href)]];
-  const selection=window.getSelection().toString();
+  const selection=selectedText();
   const block=textBlock(el);
   if(selection||block){
    const area=block||el;
@@ -157,24 +251,30 @@
  }
  function onContext(e){
   if(!inFOS()||e.target.closest('.osMenu'))return;
+  if(manual&&e.pointerType==='touch'&&!marked){
+   const area=textBlock(e.target);
+   if(area&&!e.target.closest('a,button,input,textarea'))markWord(area,e.clientX,e.clientY)
+  }
   const rows=contextRows(e.target,e.clientX,e.clientY);
   if(rows.length)openPopup(rows,e.clientX,e.clientY,e.detail===0&&!e.clientX&&!e.clientY)
  }
  document.addEventListener('contextmenu',e=>{e.preventDefault();onContext(e)});
  document.addEventListener('keydown',e=>{
-  if(!inFOS()||e.altKey||!popup.hidden)return;
+  if(!inFOS()||e.altKey||e.defaultPrevented||!popup.hidden)return;
   const el=e.target;
   if((e.ctrlKey||e.metaKey)&&e.code==='KeyS'&&inDesk()&&document.querySelector('#noteWindow.active:not([hidden])')){
    e.preventDefault();saveNote();return
   }
   if((e.ctrlKey||e.metaKey)&&!isText(el)){
    if(e.code==='KeyA'){
-    const block=textBlock(el)||Array.from(document.querySelectorAll('dialog[open] .extract:not([hidden]),#sections .sheet:not([hidden]),#terminal')).find(n=>n.offsetWidth);
+    const block=textBlock(el)||(marked?.area.offsetWidth&&marked.area)||Array.from(document.querySelectorAll('dialog[open] .extract:not([hidden]),#sections .sheet:not([hidden]),#terminal')).find(n=>n.offsetWidth);
     if(block&&block.offsetWidth){e.preventDefault();selectBlock(block)}
     else if(inDesk())e.preventDefault()
    }
-   if(e.code==='KeyC'&&selected&&inDesk()&&!window.getSelection().toString()){
-    e.preventDefault();copyText(id('case-'+selected.dataset.case).dataset.title)
+   if(e.code==='KeyC'){
+    const text=selectedText();
+    if(manual&&text&&!useCopyEvent&&navigator.clipboard?.writeText){e.preventDefault();copyText(text)}
+    else if(selected&&inDesk()&&!text){e.preventDefault();copyText(id('case-'+selected.dataset.case).dataset.title)}
    }
   }
   if(e.key==='Escape'&&relocating){e.preventDefault();cancelMove()}

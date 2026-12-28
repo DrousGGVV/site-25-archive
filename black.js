@@ -24,11 +24,11 @@ const cuts=[
  [36.5,'phantom','spectre','Вы не переживёте<br>этот просмотр.'],
  [39.5,'negative','erased','Ваш выбор сделан,<span class="erase" aria-label="Имя удалено"></span>'],
  [42.25,'black','therefore','Так что:'],
- [43.5,'witness','finalWords','ПОСМОТРИТЕ ИМ В ГЛАЗА'],
- [45.2,'witness','finalWords','ПОСМОТРИТЕ ИМ В ГЛАЗА<br>ПЕРЕД ТЕМ КАК ПОПАСТЬ В АД'],
- [48.2,'black','blank','']
+ [43.5,'black','finalWords','ПОСМОТРИТЕ ИМ В ГЛАЗА'],
+ [45.2,'black','finalWords','ПОСМОТРИТЕ ИМ В ГЛАЗА<br>ПЕРЕД ТЕМ КАК ПОПАСТЬ В АД'],
+ [48.2,'leader','blank','']
 ];
-const ending=48.5;
+const ending=53;
 let rolling=false,elapsed=0,previous=0,cut=-1,cinemaId=0,deckTimer=0,prepared=false,slideMode=false;
 const tapeSource=cassette.getAttribute('src');
 let buffering=false,localTape;
@@ -129,7 +129,7 @@ function freezeReel(){
 }
 function stepReel(d){
  const i=Math.max(0,cut+d);
- if(i>=cuts.length-1){closeReel();return}
+ if(i>=cuts.length){closeReel();return}
  elapsed=cuts[i][0]+.20;previous=performance.now();
  fx.pulse('shuttle',d>0?1.22:.86,.63);tapeIndicator(d>0?'ПЕРЕМОТКА  ▶▶':'ПЕРЕМОТКА  ◀◀');
  sceneFrame(true);showDeck()

@@ -21,8 +21,8 @@ function drawReply(t){
 const visitor=(()=>{
  const rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
  const keys=all('#workspace .personFile[data-case]');
- let current=null,timer,visited=false,previous='',bag=[],lastAction='';
- const canVisit=()=>phase==='workspace'&&!document.hidden&&!slow&&menu.hidden&&!box.open&&!document.querySelector('.osMenu:not([hidden]),.iconMoving')&&!workspace.querySelector('.fosWindow:not([hidden])');
+ let current=null,timer,visited=false,caughtThisSession=false,previous='',bag=[],lastAction='';
+ const canVisit=()=>!caughtThisSession&&phase==='workspace'&&!document.hidden&&!slow&&menu.hidden&&!box.open&&!document.querySelector('.osMenu:not([hidden]),.iconMoving')&&!workspace.querySelector('.fosWindow:not([hidden])');
  function schedule(){
   clearTimeout(timer);
   if(!canVisit()||current)return;
@@ -35,6 +35,7 @@ const visitor=(()=>{
   job.win.remove();job.cursor.remove();clearTimeout(job.dismiss);
  }
  function refresh(){
+  if(caughtThisSession&&current&&phase==='workspace')return; // Let the last glitch finish.
   if(!canVisit()){clearTimeout(timer);stop()}else schedule()
  }
  async function visit(){
@@ -50,6 +51,8 @@ const visitor=(()=>{
   function caught(e){
    e.preventDefault();e.stopPropagation();
    if(signal.aborted)return;
+   caughtThisSession=true;
+   clearTimeout(timer);
    job.controller.abort();
    cursor.classList.add('caught');win.classList.add('caught');
    job.dismiss=setTimeout(done,1440)
