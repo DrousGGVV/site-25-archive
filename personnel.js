@@ -34,6 +34,7 @@ function activate(w){
 function dismiss(w,close=false){
  w.el.hidden=true;w.task.classList.remove('active');w.task.setAttribute('aria-pressed','false');
  if(close){
+  w.el.dispatchEvent(new Event("fosclose"));
   w.task.remove();sessions.delete(w.key);
   if(w.el===directory){input.value='';filter.value='';sort='name';order=1;selected=null;w.el.classList.remove('maximized');w.el.removeAttribute('style')}
   else w.el.remove()
@@ -92,7 +93,7 @@ function openPerson(person){
  w.task.dataset.initial=name[0];
  // Reuse the full reader in an isolated document so tabs, zoom and scroll stay independent.
  frame.fos={key,source:by('case-'+key),reader:baseCase,dialog:baseExhibit,symbols:$('body>svg'),fx,activate:()=>activate(w),close:()=>dismiss(w,true),fullscreen};
- frame.src='panel.html?v=16';el.append(frame);
+ frame.src='panel.html?v=22';el.append(frame);
 }
 function pick(item){
  selected=item;
@@ -163,5 +164,21 @@ document.addEventListener('keydown',e=>{
   e.stopPropagation();e.preventDefault()
  }
 },true);
+// Use the very same task switcher, stacking and window mechanics for local tools.
+window.openFosApp=(key,title,symbol,build)=>{
+ if(phase!=='workspace')return;
+ if(sessions.has(key)){activate(sessions.get(key));return}
+ const el=document.createElement('section');
+ el.className='win fosWindow utility '+key;
+ el.id=key+'Window';el.setAttribute('aria-label',title);
+ const head=directory.querySelector('header').cloneNode(true);
+ head.querySelector('strong').textContent=title;
+ head.querySelector('use').setAttribute('href','#'+symbol);
+ head.querySelector('.bmax').title='Развернуть';
+ el.append(head);workspace.append(el);
+ const w=attach(el,key,title,title,symbol);
+ w.task.dataset.initial=title[0];
+ build(el);
+};
 by('switchUser').addEventListener('click',()=>{for(const w of [...sessions.values()])dismiss(w,true)});
 })();

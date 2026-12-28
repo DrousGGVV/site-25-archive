@@ -59,13 +59,13 @@ const output=by('sound'),cam=by('cam'),feed=by('feed'),stamp=by('stamp');
 function dock(){by('tray').insertBefore(output,by('expand'))}
 dock();
 new MutationObserver(()=>by('start').setAttribute('aria-expanded',String(!menu.hidden))).observe(menu,{attributes:true,attributeFilter:['hidden']});
-$('#start').onclick=()=>{menu.hidden=!menu.hidden};
+$('#start').onclick=()=>{menu.hidden=!menu.hidden;if(!menu.hidden)menu.scrollTop=0};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#menu,#start'))menu.hidden=true});
 menu.onclick=()=>menu.hidden=true;
 all('[data-open]').forEach(b=>b.onclick=()=>openWin(by(b.dataset.open)));
 $('#reset').onclick=()=>{reset();center();intro()};
 $('#help').onclick=()=>notice('Вход в архив','Терминал SITE-25 / SB-04<br>Код доступа &nbsp; <b>5595</b>');
-$('#about').onclick=()=>notice('О программе','<b>FOS 13.6</b><br>Site 25, архив Фонда SCP<br><br>Художественная имитация терминала. Вход не требует личных данных.<br><br>ОС Фонда из <a href="https://scp-wiki.wikidot.com/scp-2242" target="_blank" rel="noopener">SCP-2242</a>, Dillinger PhD. <a href="https://scp-wiki.wikidot.com/glossary-of-terms" target="_blank" rel="noopener">SCiPNET</a> — сеть Фонда.<br><br><a href="https://commons.wikimedia.org/wiki/File:SCP_Foundation_logo.svg" target="_blank" rel="noopener">Логотип SCP</a> — ZiYueCommentary, TilmannR. Цвет инвертирован. <a href="https://commons.wikimedia.org/wiki/File:SCP_Foundation_(emblem).svg" target="_blank" rel="noopener">Эмблема</a> — far2, Aelanna и участники Wikimedia Commons. <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>.<br>Звуки: ArtificiallyInspired, VoiceBosch, Universfield, SoundEffectsFactory, Sanderboah, Helamangile, Freesound Community.<br><br><a href="credits17.html" target="_blank" rel="noopener">Кинохроника и материалы кассеты</a>');
+$('#about').onclick=()=>notice('О программе','<b>FOS 13.6</b><br>Site 25, архив Фонда SCP<br><br>Художественная имитация терминала. Вход не требует личных данных.<br><br>ОС Фонда из <a href="https://scp-wiki.wikidot.com/scp-2242" target="_blank" rel="noopener noreferrer">SCP-2242</a>, Dillinger PhD. <a href="https://scp-wiki.wikidot.com/glossary-of-terms" target="_blank" rel="noopener noreferrer">SCiPNET</a> — сеть Фонда.<br><br><a href="https://commons.wikimedia.org/wiki/File:SCP_Foundation_logo.svg" target="_blank" rel="noopener noreferrer">Логотип SCP</a> — ZiYueCommentary, TilmannR. Цвет инвертирован. <a href="https://commons.wikimedia.org/wiki/File:SCP_Foundation_(emblem).svg" target="_blank" rel="noopener noreferrer">Эмблема</a> — far2, Aelanna и участники Wikimedia Commons. <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>.<br>Звуки: ArtificiallyInspired, VoiceBosch, Universfield, SoundEffectsFactory, Sanderboah, Helamangile, Freesound Community.<br><br><a href="credits17.html?v=22" target="_blank" rel="noopener noreferrer">Кинохроника и материалы кассеты</a>');
 $('dialog .close').onclick=()=>box.close();
 async function fullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notice('Полноэкранный режим','В этом браузере можно открыть файл в отдельном окне и нажать F11.')}}
 $('#expand').onclick=$('#fs2').onclick=fullscreen;
@@ -150,18 +150,27 @@ const icon=type=>'<svg class="ico" aria-hidden="true"><use href="#'+type+'"/></s
 function listing(head,rows){
  return '<div class="gridview"><table><thead><tr>'+head.map(a=>'<th>'+a+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(a=>'<td>'+a+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 }
-const twoPortraits='<div class="negatives"><figure><img src="media/sanchez.png" alt=""><figcaption>Снимок 01</figcaption></figure><figure><img src="media/roznitsky.png" alt=""><figcaption>Снимок 02</figcaption></figure></div>';
-const stairCamera='<video class="stairFeed" muted playsinline loop preload="auto" poster="media/lab17.jpg" src="media/unit17.mp4"></video>';
-const fieldMonitor='<div class="auxFeed">'+stairCamera+'<b>СБ-04　 /　 КАМ. 01</b><time></time></div>';
-const labMonitor='<div class="auxFeed"><img src="media/lab17.jpg" alt=""><b>КАМ. 03　 ЛАБОРАТОРИЯ</b><time></time></div>';
+// Local contact sheets only. No personnel records are mounted before login.
+function contactSheet(){
+ let previous=-1;
+ try{previous=Number(sessionStorage.getItem('fos:sheet')??'-1')}catch{}
+ const choice=previous<0?0:([0,1,2,3].filter(id=>id!==previous))[Math.floor(Math.random()*3)];
+ try{sessionStorage.setItem('fos:sheet',String(choice))}catch{}
+ const shots=[['СБ',choice&1?'guard22.jpg':'sb22.png'],['НС',choice&2?'tech22.jpg':'ns22.png']];
+ if(Math.random()<.5)shots.reverse();
+ return '<div class="negatives">'+shots.map(([unit,src],i)=>'<figure><img src="media/'+src+'" alt=""><figcaption>'+unit+'　/　0'+(i+1)+'</figcaption></figure>').join('')+'</div>';
+}
+const fieldMonitor='<div class="auxFeed"><img src="media/group22.jpg" alt=""><b>НС　 /　 ОТДЕЛ КАДРОВ</b></div>';
+const screenStart='<div class="auxFeed"><img src="media/cam.jpg?v=4" alt=""><b>CAM 02</b><time></time></div>';
 const report='<div class="memo"><b>ИНЦИДЕНТ 480-1-А</b><hr>УВС-727　 /　 Служба безопасности<br><br>К материалам расследования приобщены записи с камер наблюдения.<br><br>Приложение 1. Видеозапись<br>Приложение 2. Фототаблица</div>';
-const secondScreen='<div class="remoteScreen"><div class="remoteFiles">'+icon('pc')+'Сеть'+icon('folder')+'Архив</div><div class="remoteStation"><strong>'+icon('pc')+' CAM 02 — Площадь</strong><canvas width="416" height="234"></canvas></div><div class="remoteReport"><strong>'+icon('doc')+' 480-1-А</strong>'+twoPortraits+'</div><div class="miniBar">▣　Пуск　　　▤　CAM 02 <time></time></div><i></i></div>';
+const secondScreen='<div class="remoteScreen"><div class="remoteFiles">'+icon('pc')+'Сеть'+icon('folder')+'Архив</div><div class="remoteStation"><strong>'+icon('pc')+' CAM 02 — Площадь</strong><canvas width="416" height="234"></canvas></div><div class="remoteReport"><strong>'+icon('doc')+' 480-1-А</strong><div class="remoteLog">SB-04<br>03:17:40<br>ACCESS.LOG</div></div><div class="miniBar">▣　Пуск　　　▤　CAM 02 <time></time></div><i></i></div>';
 function buildWindows(){
+ const twoPortraits=contactSheet();
  const menuRow='<div class="menus"><u>Ф</u>айл　 <u>П</u>равка　 <u>В</u>ид　 <u>С</u>правка</div>';
  const pc=icon('pc'),folder=icon('folder'),sheet=icon('doc');
  const task='<div class="load"><div></div></div>';
  const details=listing(['Имя','Размер','Тип'],[['Личные дела','', 'Папка'],['Видеозаписи','','Папка'],['INDEX.DAT','140 КБ','Файл данных'],['ACCESS.LOG','23 КБ','Журнал']].map((r,i)=>[(i<2?folder:sheet)+r[0],...r.slice(1)]));
- const files=listing(['Камера','Запись','Время'],[['CAM 01','СБ-04','03:17:39'],['CAM 02','Площадь','03:17:40'],['CAM 03','Лаборатория','03:17:40'],['CAM 04','Лифт','03:17:40']]);
+ const files=listing(['Камера','Запись','Время'],[['CAM 01','СБ-04','03:17:39'],['CAM 02','Площадь','03:17:40'],['CAM 04','Лифт','03:17:40']]);
  const xfer='<div class="transfer">'+folder+'<span>·······</span>'+sheet+'<span>·······</span>'+pc+'</div>';
  const channel='<div class="inputPanel"><div>Линейный вход</div><canvas class="levelGraph" width="266" height="45"></canvas><div class="inputTicks"><span>−48</span><span>−36</span><span>−24</span><span>−12</span><span>0 дБ</span></div></div>';
  // time, title, icon, width, desktop and narrow-screen positions, client content
@@ -169,13 +178,13 @@ function buildWindows(){
  [.62,'Архив Фонда','folder',417,.045,.086,.04,.05,menuRow+'<div class="path">Адрес <span>'+folder+'SCiPNET&#92;archive</span></div>'+details+'<div class="status">Объектов: 4</div>'],
  [1.32,'Звук — СБ-04','pc',308,.92,.17,.94,.33,menuRow+channel+'<div class="status">Канал 02　　Средний / пик</div>'],
  [1.99,'Служба каталогов','dos',453,.11,.84,.16,.89,'<pre>FOS 13.6  [sb-04]\n\nКаталог: /archive\n\n   23 408   ACCESS.LOG\n  143 122   INDEX.DAT\n\nСчитано 166 530 байт.</pre>'],
- [2.15,'Видеозапись — СБ-04','pc',358,.97,.04,.94,.06,fieldMonitor],
+ [2.15,'Научная служба','snapshot',358,.97,.04,.94,.06,fieldMonitor],
  [2.43,'Фототаблица — 480-1-А','snapshot',363,.04,.22,.07,.51,menuRow+twoPortraits+'<div class="status">2 файла　　Только чтение</div>'],
  [2.76,'SCiPNET — SB-04','dos',330,.18,.94,.43,.98,'<img src="media/console-scp.png" alt="" class="terminalCapture">'],
  [2.98,'Отчёт — 480-1-А.txt','doc',392,.62,.86,.96,.80,menuRow+report],
  [3.25,'Архив видеозаписей','folder',352,.48,.04,.02,.025,menuRow+files],
  [3.49,'Контроль сигнала','pc',279,.015,.83,.09,.16,'<div class="scopeBox"><canvas class="signalGraph" width="292" height="110"></canvas></div><div class="status">CAM 02　　 Звук</div>'],
- [3.72,'Видеосервер — канал 03','pc',456,.90,.48,.74,.39,'<div class="switchMonitor">'+labMonitor+secondScreen+'</div><div class="status linkStatus">Камера 03　　Лаборатория</div>'],
+ [3.72,'Видеосервер — канал 02','pc',456,.90,.48,.74,.39,'<div class="switchMonitor">'+screenStart+secondScreen+'</div><div class="status linkStatus">Камера 02　　Площадь</div>'],
  [4.23,'Копирование','folder',315,.29,.715,.07,.94,xfer+'<div class="transferText">Копирование «480-1-А»'+task+'</div>'],
  [4.48,'Журнал соединений','doc',368,.15,.07,.17,.025,listing(['Время','Узел','Событие'],[['03:17:40','СБ-04','Сеанс открыт'],['03:17:41','СБ-02','Подключён экран']])],
  [5.09,'Видеонаблюдение — CAM 02','pc',592,.50,.48,.5,.5,'<div class="preview"><canvas width="704" height="396"></canvas><b>CAM 02</b></div>']
@@ -190,7 +199,7 @@ function buildWindows(){
   desk.append(w);
   const tab=document.createElement('div');tab.hidden=true;tab.className='task tempTask';tab.setAttribute('aria-hidden','true');
   tab.innerHTML=icon(type)+'<span>'+title+'</span>';by('tray').before(tab);
-  windows.push({w,tab,at,unit:w.querySelector('.stairFeed'),screen:w.querySelector('.switchMonitor'),clock:w.querySelector('time'),load:w.querySelector('.load div'),preview:w.querySelector('.preview canvas'),scope:w.querySelector('.signalGraph'),level:w.querySelector('.levelGraph')});
+  windows.push({w,tab,at,screen:w.querySelector('.switchMonitor'),clock:w.querySelector('time'),load:w.querySelector('.load div'),preview:w.querySelector('.preview canvas'),scope:w.querySelector('.signalGraph'),level:w.querySelector('.levelGraph')});
  }
 }
 function flight(t){
@@ -201,13 +210,12 @@ function flight(t){
  if(terminal.textContent!==text){terminal.textContent=text;terminal.scrollTop=terminal.scrollHeight}
  meter.firstChild.style.transform='scaleX('+Math.min(1,Math.floor(t*10)/14)+')';
  by('driveLED').classList.toggle('busy',!slow&&t<5.12&&Math.floor(t*13)%3!==1);
- for(const {w,tab,at,load,preview,scope,level,unit,screen,clock} of windows){
+ for(const {w,tab,at,load,preview,scope,level,screen,clock} of windows){
   if(t<at)break;
   if(w.hidden){
    for(const p of desk.querySelectorAll('.active'))p.classList.remove('active');
    for(const p of bar.querySelectorAll('.pressed'))p.classList.remove('pressed');
    w.hidden=tab.hidden=false;w.classList.add('active');tab.classList.add('pressed');
-   if(unit&&!slow)unit.play().catch(()=>{});
    if((screen||preview)&&!slow&&cam.paused){cam.currentTime=0;cam.play().catch(()=>{})}
   }
   if(clock)clock.textContent='03:17:'+Math.floor(37+t);
@@ -227,7 +235,7 @@ function flight(t){
 }
 function clearEntry(){
  by('driveLED').classList.remove('busy');
- for(const {w,tab,unit} of windows){unit?.pause();w.remove();tab.remove()}
+ for(const {w,tab} of windows){w.remove();tab.remove()}
  windows=[];
  for(const w of [wall,bar,cmd,login])w.removeAttribute('style');
  meter.hidden=true;login.classList.remove('wait');

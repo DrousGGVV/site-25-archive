@@ -22,11 +22,11 @@ const visitor=(()=>{
  const rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
  const keys=all('#workspace .personFile[data-case]');
  let current=null,timer,visited=false,previous='',bag=[],lastAction='';
- const canVisit=()=>phase==='workspace'&&!document.hidden&&!slow&&menu.hidden&&!box.open&&!workspace.querySelector('.fosWindow:not([hidden])');
+ const canVisit=()=>phase==='workspace'&&!document.hidden&&!slow&&menu.hidden&&!box.open&&!document.querySelector('.osMenu:not([hidden]),.iconMoving')&&!workspace.querySelector('.fosWindow:not([hidden])');
  function schedule(){
   clearTimeout(timer);
   if(!canVisit()||current)return;
-  timer=setTimeout(visit,visited?rand(92500,212000):rand(14500,33100));
+  timer=setTimeout(visit,visited?rand(34000,69000):rand(5600,12600));
  }
  function stop(){
   if(!current)return;
